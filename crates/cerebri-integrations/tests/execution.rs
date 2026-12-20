@@ -149,6 +149,35 @@ fn stale_authorized_plan_is_rejected_before_side_effect() {
     );
 }
 #[test]
+fn restoring_a_grant_cannot_replay_a_rejected_execution_claim() {
+    let (plan, mut adapter, mut ledger) = setup();
+    let original = adapter.authorization.clone();
+    let duplicate = action_plan(&request()).authorize(&original).unwrap();
+    adapter.authorization.execution_grants.clear();
+    let rejected = execute(plan, &mut adapter, &mut ledger);
+    assert_eq!(rejected.status, ExecutionStatus::Rejected);
+    assert_eq!(
+        ledger.state(&rejected.plan_id),
+        Some(OperationalState::Rejected)
+    );
+    assert!(
+        rejected
+            .actions
+            .iter()
+            .all(|action| action.status == ActionStatus::Skipped)
+    );
+    adapter.authorization = original;
+    let retry = execute(duplicate, &mut adapter, &mut ledger);
+    assert_eq!(retry.plan_id, rejected.plan_id);
+    assert_eq!(
+        retry.error,
+        Some(ExecutionError::Ledger(LedgerError::Replay))
+    );
+    assert_eq!(ledger.result(&rejected.plan_id), Some(&rejected));
+    assert!(adapter.applied.is_empty());
+}
+
+#[test]
 fn revoked_authorization_confirmation_policy_or_adapter_capability_blocks_execution() {
     for variant in 0..4 {
         let (plan, mut adapter, mut ledger) = setup();
