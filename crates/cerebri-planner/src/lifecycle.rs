@@ -239,6 +239,14 @@ impl ActionPlan {
         if current.source_revision != request.context.revision {
             return Err(PlanError::Stale);
         }
+        self.check_permissions(current, &self.actions)
+    }
+    fn check_permissions(
+        &self,
+        current: &AuthorizationContext,
+        actions: &[Action],
+    ) -> Result<(), PlanError> {
+        let request = &self.proposed.request;
         if current.policy != request.policy {
             return Err(PlanError::PolicyChanged);
         }
@@ -248,7 +256,7 @@ impl ActionPlan {
         {
             return Err(PlanError::Unauthorized);
         }
-        for action in &self.actions {
+        for action in actions {
             let object = request
                 .object(&action.target)
                 .ok_or(PlanError::Unauthorized)?;
@@ -286,6 +294,38 @@ impl AuthorizedActionPlan {
             return Err(PlanError::Stale);
         }
         self.plan.check_authorization(authorization)
+    }
+
+    /// Check the next pending action after a successful write changed the snapshot.
+    /// This does not replace the full initial recheck or the provider's atomic revision check.
+    pub fn recheck_next_action(
+        &self,
+        index: usize,
+        context: &ContextSnapshot,
+        authorization: &AuthorizationContext,
+    ) -> Result<(), PlanError> {
+        if index == 0 {
+            return self.recheck(context, authorization);
+        }
+        let action = self
+            .plan
+            .actions
+            .get(index)
+            .ok_or(PlanError::Unauthorized)?;
+        let original = self
+            .plan
+            .source_request()
+            .object(&action.target)
+            .ok_or(PlanError::Stale)?;
+        let mut targets = context.objects.iter().filter(|o| o.id == action.target);
+        if authorization.source_revision != context.revision
+            || targets.next() != Some(original)
+            || targets.next().is_some()
+        {
+            return Err(PlanError::Stale);
+        }
+        self.plan
+            .check_permissions(authorization, std::slice::from_ref(action))
     }
 }
 

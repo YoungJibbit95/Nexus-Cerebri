@@ -192,8 +192,7 @@ fn revoked_authorization_confirmation_policy_or_adapter_capability_blocks_execut
         assert!(adapter.applied.is_empty());
     }
 }
-#[test]
-fn multi_action_partial_failure_preserves_order_and_skips_remaining_actions() {
+fn multi_action_setup() -> (AuthorizedActionPlan, InMemoryAdapter) {
     let mut input = request();
     let original = input.context.objects[0].clone();
     for id in ["second", "third"] {
@@ -219,10 +218,18 @@ fn multi_action_partial_failure_preserves_order_and_skips_remaining_actions() {
         .into_action_plan()
         .unwrap();
     let auth = authorization(&input, &plan);
-    let mut adapter = InMemoryAdapter::new(input.context, auth.clone());
+    (
+        plan.authorize(&auth).unwrap(),
+        InMemoryAdapter::new(input.context, auth),
+    )
+}
+
+#[test]
+fn multi_action_partial_failure_preserves_order_and_skips_remaining_actions() {
+    let (plan, mut adapter) = multi_action_setup();
     adapter.fail_on = Some(PlanningObjectId::new("second").unwrap());
     let mut ledger = InMemoryActionLedger::default();
-    let result = execute(plan.authorize(&auth).unwrap(), &mut adapter, &mut ledger);
+    let result = execute(plan, &mut adapter, &mut ledger);
     assert_eq!(result.status, ExecutionStatus::Partial);
     assert_eq!(
         result
@@ -356,4 +363,73 @@ fn lost_completion_record_requires_recovery_and_retains_replay_claim() {
         Some(ExecutionError::Ledger(LedgerError::Replay))
     );
     assert_eq!(adapter.applied.len(), 1);
+}
+
+#[test]
+fn multi_action_refresh_allows_own_writes_and_stops_on_revocation() {
+    struct Changing(InMemoryAdapter, u8);
+    impl IntegrationAdapter for Changing {
+        fn capabilities(&self) -> Vec<Capability> {
+            self.0.capabilities()
+        }
+        fn preflight(&self, plan: &ActionPlan) -> Result<ExecutionPreflight, AdapterError> {
+            self.0.preflight(plan)
+        }
+        fn apply(&mut self, action: &Action) -> Result<ProviderReceipt, AdapterError> {
+            let receipt = self.0.apply(action)?;
+            if self.0.applied.len() == 1 {
+                match self.1 {
+                    1 => self.0.authorization.execution_grants.clear(),
+                    2 => self.0.authorization.confirmed_plan_ids.clear(),
+                    3 => self.0.authorization.policy.policy_version.0 += 1,
+                    4 => self.0.supported.clear(),
+                    5 => self.0.authorization.source_revision.0 += 1,
+                    6 => {
+                        self.0
+                            .context
+                            .objects
+                            .iter_mut()
+                            .find(|o| o.id.as_str() == "second")
+                            .unwrap()
+                            .revision = Some(Revision(17))
+                    }
+                    _ => {}
+                }
+            }
+            Ok(receipt)
+        }
+    }
+    for variant in 0..=6 {
+        let (plan, initial) = multi_action_setup();
+        let mut adapter = Changing(initial, variant);
+        let mut ledger = InMemoryActionLedger::default();
+        let result = execute(plan, &mut adapter, &mut ledger);
+        if variant == 0 {
+            assert_eq!(result.status, ExecutionStatus::Executed);
+            assert_eq!(adapter.0.applied.len(), 3);
+            continue;
+        }
+        assert_eq!(result.status, ExecutionStatus::Partial);
+        assert_eq!(result.actions[0].status, ActionStatus::Succeeded);
+        assert!(result.actions[0].provider.is_some());
+        assert!(
+            result.actions[1..]
+                .iter()
+                .all(|a| a.status == ActionStatus::Skipped && a.provider.is_none())
+        );
+        let error = match variant {
+            1 | 2 => ExecutionError::Preconditions(PlanError::Unauthorized),
+            3 => ExecutionError::Preconditions(PlanError::PolicyChanged),
+            4 => ExecutionError::Adapter(AdapterError::UnsupportedCapability),
+            _ => ExecutionError::Preconditions(PlanError::Stale),
+        };
+        assert_eq!(result.error, Some(error));
+        assert_eq!(ledger.result(&result.plan_id), Some(&result));
+        let (retry, _) = multi_action_setup();
+        assert_eq!(
+            execute(retry, &mut adapter, &mut ledger).error,
+            Some(ExecutionError::Ledger(LedgerError::Replay))
+        );
+        assert_eq!(adapter.0.applied.len(), 1);
+    }
 }
