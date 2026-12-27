@@ -433,3 +433,169 @@ fn multi_action_refresh_allows_own_writes_and_stops_on_revocation() {
         assert_eq!(adapter.0.applied.len(), 1);
     }
 }
+
+// A single-plan fixture, not a production ledger. The provider and worker
+// write independent records so recovery cannot infer an effect from a claim.
+#[test]
+#[cfg(unix)]
+fn process_loss_preserves_claim_and_provider_receipt_after_revocation() {
+    use std::fs::{self, File};
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    fn fixture_worker() -> bool {
+        std::env::var_os("CEREBRI_FIXTURE_WORKER").is_some_and(|path| {
+            let path = PathBuf::from(path);
+            path == std::env::current_dir().unwrap()
+                && path == std::env::temp_dir()
+                && path
+                    .file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with("cerebri-restart-"))
+        })
+    }
+
+    struct Journal(PathBuf);
+    impl ActionLedger for Journal {
+        fn claim(&mut self, plan: &ActionPlan) -> Result<(), LedgerError> {
+            let keys = plan
+                .actions()
+                .iter()
+                .map(|a| &a.idempotency_key)
+                .collect::<Vec<_>>();
+            let file = File::create_new(self.0.join("claim")).map_err(|error| {
+                if error.kind() == std::io::ErrorKind::AlreadyExists {
+                    LedgerError::Replay
+                } else {
+                    LedgerError::Unavailable
+                }
+            })?;
+            serde_json::to_writer(&file, &(plan.id(), keys))
+                .map_err(|_| LedgerError::Unavailable)?;
+            file.sync_all().map_err(|_| LedgerError::Unavailable)
+        }
+        fn finish(&mut self, result: &ExecutionResult) -> Result<(), LedgerError> {
+            // Stop only the disposable worker, before it records completion.
+            if fixture_worker() {
+                assert_eq!(result.status, ExecutionStatus::Partial);
+                assert_eq!(
+                    result.error,
+                    Some(ExecutionError::Preconditions(PlanError::Unauthorized))
+                );
+                let pending = File::create_new(self.0.join("pending")).unwrap();
+                serde_json::to_writer(&pending, result).unwrap();
+                pending.sync_all().unwrap();
+                std::process::exit(19);
+            }
+            let file = File::create_new(self.0.join("completion"))
+                .map_err(|_| LedgerError::InvalidTransition)?;
+            serde_json::to_writer(&file, result).map_err(|_| LedgerError::Unavailable)?;
+            file.sync_all().map_err(|_| LedgerError::Unavailable)
+        }
+    }
+
+    struct Provider<'a>(&'a Path, InMemoryAdapter);
+    impl IntegrationAdapter for Provider<'_> {
+        fn capabilities(&self) -> Vec<Capability> {
+            self.1.capabilities()
+        }
+        fn preflight(&self, plan: &ActionPlan) -> Result<ExecutionPreflight, AdapterError> {
+            self.1.preflight(plan)
+        }
+        fn apply(&mut self, action: &Action) -> Result<ProviderReceipt, AdapterError> {
+            assert!(self.1.applied.is_empty(), "unexpected second provider call");
+            let receipt = self.1.apply(action)?;
+            let file = File::create_new(self.0.join("receipt")).unwrap();
+            serde_json::to_writer(&file, &(&action.idempotency_key, &receipt)).unwrap();
+            file.sync_all().unwrap();
+            self.1.authorization.execution_grants.clear();
+            Ok(receipt)
+        }
+    }
+
+    let (plan, adapter) = multi_action_setup();
+    if fixture_worker() {
+        let dir = std::env::current_dir().unwrap();
+        execute(
+            plan,
+            &mut Provider(&dir, adapter),
+            &mut Journal(dir.clone()),
+        );
+        panic!("worker returned before interrupted finish");
+    }
+    let dir = std::env::temp_dir()
+        .canonicalize()
+        .unwrap()
+        .join(format!("cerebri-restart-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let status = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "process_loss_preserves_claim_and_provider_receipt_after_revocation",
+        ])
+        .current_dir(&dir)
+        .env_clear()
+        .env("CEREBRI_FIXTURE_WORKER", &dir)
+        .env("HOME", &dir)
+        .env("TMPDIR", &dir)
+        .status()
+        .unwrap();
+    assert_eq!(status.code(), Some(19));
+    assert!(!dir.join("completion").exists());
+    let (plan_id, keys): (PlanId, Vec<IdempotencyKey>) =
+        serde_json::from_slice(&fs::read(dir.join("claim")).unwrap()).unwrap();
+    assert_eq!(&plan_id, plan.plan().id());
+    assert_eq!(
+        keys,
+        plan.plan()
+            .actions()
+            .iter()
+            .map(|a| a.idempotency_key.clone())
+            .collect::<Vec<_>>()
+    );
+
+    let mut reopened = Journal(dir.clone());
+    let mut fresh = Provider(&dir, adapter);
+    let replay = execute(plan, &mut fresh, &mut reopened);
+    assert_eq!(
+        replay.error,
+        Some(ExecutionError::Ledger(LedgerError::Replay))
+    );
+    assert!(fresh.1.applied.is_empty());
+    assert!(!dir.join("completion").exists());
+
+    // Only the independently committed first effect can be reconciled.
+    let (key, receipt): (IdempotencyKey, ProviderReceipt) =
+        serde_json::from_slice(&fs::read(dir.join("receipt")).unwrap()).unwrap();
+    assert_eq!(key, keys[0]);
+    let (original, _) = multi_action_setup();
+    let reconciled: ExecutionResult =
+        serde_json::from_slice(&fs::read(dir.join("pending")).unwrap()).unwrap();
+    assert_eq!(reconciled.plan_id, plan_id);
+    assert_eq!(reconciled.status, ExecutionStatus::Partial);
+    assert_eq!(reconciled.actions.len(), keys.len());
+    for (action, outcome) in original.plan().actions().iter().zip(&reconciled.actions) {
+        assert_eq!(action.id, outcome.action_id);
+        assert_eq!(action.idempotency_key, outcome.idempotency_key);
+        if outcome.idempotency_key == key {
+            assert_eq!(outcome.status, ActionStatus::Succeeded);
+            assert_eq!(outcome.provider.as_ref(), Some(&receipt));
+        } else {
+            assert_eq!(outcome.status, ActionStatus::Skipped);
+            assert!(outcome.provider.is_none());
+        }
+    }
+    reopened.finish(&reconciled).unwrap();
+    assert_eq!(
+        reopened.finish(&reconciled),
+        Err(LedgerError::InvalidTransition)
+    );
+    let saved: ExecutionResult =
+        serde_json::from_slice(&fs::read(dir.join("completion")).unwrap()).unwrap();
+    assert_eq!(saved, reconciled);
+    assert_eq!(saved.actions[0].provider.as_ref(), Some(&receipt));
+    assert_eq!(reopened.claim(original.plan()), Err(LedgerError::Replay));
+    for name in ["claim", "receipt", "pending", "completion"] {
+        fs::remove_file(dir.join(name)).unwrap();
+    }
+    fs::remove_dir(dir).unwrap();
+}
