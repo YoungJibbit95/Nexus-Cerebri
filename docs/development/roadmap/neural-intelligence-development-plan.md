@@ -1,6 +1,11 @@
 # Cerebri Neural Intelligence — development plan v1
 
-Status: Proposed plan — documentation only; no ML implementation is authorized.
+Status: Proposed plan — no ML is authorized.
+
+Milestone A is merged. Milestone B was split by the maintainer: **B1 (deterministic baseline) is
+approved through the narrow §4 amendment and implemented**, while **B2 (interactive Lab replay
+explorer over real Rust fixtures) remains gated** and requires its own approval after B1. No model,
+training, neural inference or learned ranking is authorized by either.
 
 This plan sequences the future Neural Intelligence work. It does **not** implement it,
 does not lift any existing restriction, and does not change any accepted decision. It
@@ -54,24 +59,37 @@ Unknown availability stays unknown; a confidence score is never a permission.
 
 Milestone A (this document) is the only currently unblocked step, because it is documentation.
 
-### Proposed narrow amendment for Milestone B (deterministic baseline only)
+### Narrow amendment for Milestone B (deterministic baseline only)
 
-If Milestone B is to proceed, it requires a **narrowly scoped** roadmap/architecture amendment
-that authorizes *only* the deterministic, non-neural interpretation baseline. That amendment
-would:
+**Status 2026-10-19 — granted, limited to B1.** The maintainer approved a narrowly scoped amendment
+and split Milestone B:
 
-- permit a bounded deterministic text-to-draft parser, its typed contracts, clarification
+- **B1 (approved, implemented):** the deterministic `cerebri-semantics::interpret` baseline, its
+  [ADR-0018](../../architecture/decisions/ADR-0018-deterministic-interpretation-baseline.md), the
+  synthetic DE/EN fixture and its negative tests. Recorded in the
+  [progress record](../progress/2026-10-19-deterministic-interpretation-baseline.md).
+- **B2 (gated):** the interactive, manually steppable Lab replay explorer over real Rust fixtures.
+  It needs its own iteration approval after B1 is merged, and adds no live interpretation.
+- **Still closed:** model training (E), local neural inference (F), neural interpretation in the Lab
+  (G), learned ranking including learning-to-rank (H), provider integration and execution.
+
+Two implementation invariants were added with the approval: conflicting candidate values for one
+slot must never be silently overwritten (they become a clarification), and the source-span contract
+must define how JavaScript/TypeScript derives safe presentation indices from UTF-8 byte spans.
+
+As scoped, the amendment:
+
+- permits a bounded deterministic text-to-draft parser, its typed contracts, clarification
   behaviour and DE/EN fixtures;
-- leave [ADR-0017](../../architecture/decisions/ADR-0017-ml-nlp-architecture-proposal.md) as
-  `Proposed` and not amend any accepted decision;
-- **not** authorize model training (Milestone E), a local neural inference runtime
+- leaves [ADR-0017](../../architecture/decisions/ADR-0017-ml-nlp-architecture-proposal.md) as
+  `Proposed` and does not amend any accepted decision;
+- does **not** authorize model training (Milestone E), a local neural inference runtime
   (Milestone F), neural interpretation in the Lab (Milestone G), learned ranking —
   including learning-to-rank (Milestone H) — provider integration, or execution.
 
 Training, neural inference and learned ranking remain under the existing restriction. Each
-requires its own later amendment, its own ADR and its own qualification; a Milestone B
-approval must not be read as opening any of them. This amendment is proposed here for
-maintainer decision and is **not enacted by this document**.
+requires its own later amendment, its own ADR and its own qualification; the B1 approval must not be
+read as opening any of them.
 
 ## 5. Technology defaults (proposed)
 
@@ -143,6 +161,11 @@ not calendar promises.
 | F — Local Rust inference | ONNX export and `ort` backend; numerical and tokenizer parity; offline, CPU, Win/Linux | E | (backend spike; no UI) | runtime, size and latency measurements | parity, integrity, cold start, corrupt/incompatible artifacts |
 | G — Lab neural interpretation | Opt-in experimental NLP flow with rule comparison | F + ADR-0016 qualification | Decision Inspector + Model Comparison | user/developer guide | E2E, accessibility, rules-only fallback |
 | H — Learning to rank | **Separate, independently qualified research branch.** Pairwise preference research on already feasible candidates | Its **own** gated ADR plus completed evaluation, architecture, math and security qualification. A successful Milestone G does **not** authorize H, and H does not follow automatically from G | ranking comparison (only once qualified) | dedicated ADR | controlled experiments; hard validity and ADR-0014 ordering unchanged |
+
+Row status (2026-10-19): **A** is merged. **B** was split by the maintainer into **B1**
+(deterministic baseline, approved and implemented — see
+[ADR-0018](../../architecture/decisions/ADR-0018-deterministic-interpretation-baseline.md)) and
+**B2** (interactive Lab replay explorer, still gated). Rows **C–H** remain unstarted and gated.
 
 ## 8. Dependency graph
 
@@ -216,9 +239,10 @@ self-certified.
 
 ## 14. Open maintainer decisions
 
-1. Whether to adopt the narrow §4 amendment that opens **only** the deterministic Milestone B
-   baseline, and confirm its intent ontology boundary and DE/EN fixture scope. Training,
-   neural inference and learned ranking stay closed regardless of this decision.
+1. **Decided 2026-10-19:** the narrow §4 amendment is granted for **B1 only**; the intent ontology
+   boundary and the DE/EN fixture scope were confirmed, and two implementation invariants were added
+   (no silent overwrite of conflicting values; a defined UTF-16 presentation projection). Training,
+   neural inference and learned ranking stay closed regardless.
 2. Own the future `TextInterpretation` schema versioning separately from Integration 0.1.
 3. Confirm target platforms (Win/Linux; macOS) and the maximum optional footprint.
 4. Sequence Milestone B relative to the pending B.4/Phase-B and ADR-0016 qualifications.
@@ -235,6 +259,7 @@ dataset version remain separate maintainer approvals.
 ## References
 
 [ADR-0017](../../architecture/decisions/ADR-0017-ml-nlp-architecture-proposal.md) ·
+[ADR-0018](../../architecture/decisions/ADR-0018-deterministic-interpretation-baseline.md) ·
 [ADR-0014](../../architecture/decisions/ADR-0014-ranking-feature-contract.md) ·
 [ADR-0015](../../architecture/decisions/ADR-0015-evaluation-contract-foundations.md) ·
 [ADR-0016](../../architecture/decisions/ADR-0016-application-suggestion-boundary.md) ·

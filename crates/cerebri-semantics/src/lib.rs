@@ -1,4 +1,5 @@
 //! Inference is evidence and cannot change source facts.
+pub mod interpret;
 use cerebri_temporal::{Deadline, Instant};
 use cerebri_types::{EvidenceField, FactId, Provenance};
 use serde::{Deserialize, Serialize};
