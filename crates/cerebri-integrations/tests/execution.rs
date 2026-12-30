@@ -66,8 +66,7 @@ fn setup() -> (AuthorizedActionPlan, InMemoryAdapter, InMemoryActionLedger) {
     )
 }
 
-#[test]
-fn provider_move_refreshes_snapshot_facts_for_subsequent_planning() {
+fn move_request() -> PlanningRequest {
     use cerebri_constraints::{Fact, FactValue};
     let mut input = request();
     input.operation = Operation::Move;
@@ -87,6 +86,12 @@ fn provider_move_refreshes_snapshot_facts_for_subsequent_planning() {
         value: FactValue::ScheduledTime(range("2026-10-01T09:00:00Z", "2026-10-01T10:00:00Z")),
         provenance: Provenance::IntegrationFact,
     });
+    input
+}
+
+#[test]
+fn provider_move_refreshes_snapshot_facts_for_subsequent_planning() {
+    let mut input = move_request();
     let proposed = ProposedPlan::from_placements(
         &input,
         vec![placement(
@@ -111,6 +116,57 @@ fn provider_move_refreshes_snapshot_facts_for_subsequent_planning() {
     input.context = adapter.context;
     assert_eq!(validate_request(&input).state, ValidationState::Valid);
     assert_eq!(input.context.revision, Revision(2));
+}
+
+#[test]
+fn sequential_moves_require_a_free_slot_even_if_the_final_calendar_is_valid() {
+    use cerebri_constraints::FactValue;
+    for occupied in [false, true] {
+        let mut input = move_request();
+        input.budget.max_moved_objects = 2;
+        let mut second = input.context.objects[0].clone();
+        second.id = PlanningObjectId::new("second").unwrap();
+        second.time.value = FieldState::known(if occupied {
+            range("2026-10-01T10:00:00Z", "2026-10-01T11:00:00Z")
+        } else {
+            range("2026-10-01T11:00:00Z", "2026-10-01T12:00:00Z")
+        });
+        input.target_ids.push(second.id.clone());
+        let mut grant = input.planning_capability.mutations[0].clone();
+        grant.object_id = second.id.clone();
+        input.planning_capability.mutations.push(grant);
+        input.context.objects.push(second);
+        let plan = ProposedPlan::from_placements(
+            &input,
+            vec![
+                placement("busy", "2026-10-01T10:00:00Z", "2026-10-01T11:00:00Z"),
+                placement("second", "2026-10-01T09:00:00Z", "2026-10-01T10:00:00Z"),
+            ],
+        )
+        .validate(&input.context)
+        .unwrap()
+        .into_action_plan()
+        .unwrap();
+        let auth = authorization(&input, &plan);
+        let mut adapter = InMemoryAdapter::new(input.context.clone(), auth.clone());
+        let result = execute(
+            plan.authorize(&auth).unwrap(),
+            &mut adapter,
+            &mut InMemoryActionLedger::default(),
+        );
+        if occupied {
+            assert_eq!(result.status, ExecutionStatus::Rejected);
+            assert!(adapter.applied.is_empty());
+            assert_eq!(adapter.context, input.context);
+        } else {
+            assert_eq!(result.status, ExecutionStatus::Executed);
+            assert_eq!(adapter.applied.len(), 2);
+            assert_eq!(
+                adapter.context.facts[0].value,
+                FactValue::ScheduledTime(range("2026-10-01T10:00:00Z", "2026-10-01T11:00:00Z"))
+            );
+        }
+    }
 }
 #[test]
 fn authorized_plan_executes_and_replay_begins_no_new_mutation() {
@@ -393,13 +449,34 @@ fn multi_action_refresh_allows_own_writes_and_stops_on_revocation() {
                             .unwrap()
                             .revision = Some(Revision(17))
                     }
+                    7 => {
+                        // Fresh authorization for a new snapshot cannot validate a new conflict.
+                        let busy = self
+                            .0
+                            .context
+                            .objects
+                            .iter_mut()
+                            .find(|o| o.id.as_str() == "busy")
+                            .unwrap();
+                        busy.time.value = FieldState::known(range(
+                            "2026-10-01T10:30:00Z",
+                            "2026-10-01T11:00:00Z",
+                        ));
+                        self.0.context.revision.0 += 1;
+                        self.0.authorization.source_revision = self.0.context.revision;
+                    }
+                    8 => self.0.context.objects[0].revision = Some(Revision(42)),
+                    9 => {
+                        self.0.context.objects[0].time.value =
+                            FieldState::known(range("2026-10-01T11:30:00Z", "2026-10-01T12:00:00Z"))
+                    }
                     _ => {}
                 }
             }
             Ok(receipt)
         }
     }
-    for variant in 0..=6 {
+    for variant in 0..=9 {
         let (plan, initial) = multi_action_setup();
         let mut adapter = Changing(initial, variant);
         let mut ledger = InMemoryActionLedger::default();

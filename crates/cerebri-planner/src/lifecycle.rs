@@ -293,35 +293,94 @@ impl AuthorizedActionPlan {
         if context != &self.plan.proposed.request.context {
             return Err(PlanError::Stale);
         }
-        self.plan.check_authorization(authorization)
+        self.plan.check_authorization(authorization)?;
+        // Validation checked the final calendar. A sequential provider can stop
+        // after any write, so later targets still occupy their original slots.
+        // Check the fixed action order before the first write, without reordering it.
+        let mut pending = Vec::new();
+        for placement in self.plan.proposed.placements.iter().rev() {
+            let object = self
+                .plan
+                .source_request()
+                .object(&placement.object_id)
+                .ok_or(PlanError::Stale)?;
+            let target = TimedObject {
+                id: object.id.clone(),
+                range: placement.range,
+                timezone: object.timezone,
+            };
+            let no_overlap = ConstraintSpec {
+                object_id: object.id.clone(),
+                rule: HardConstraint::NoOverlap,
+                evidence: vec![],
+            };
+            if let Some(violation) = check(&no_overlap, &target, None, &pending) {
+                return Err(PlanError::Rejected(vec![
+                    CandidateRejectionReason::HardConstraint(violation),
+                ]));
+            }
+            if let Ok((range, _)) = object.time.value.required(false) {
+                pending.push(TimedObject {
+                    range: *range,
+                    ..target
+                });
+            }
+        }
+        Ok(())
     }
 
-    /// Check the next pending action after a successful write changed the snapshot.
-    /// This does not replace the full initial recheck or the provider's atomic revision check.
+    /// Only the successful prefix, in plan order, may change the validated snapshot.
+    /// Receipt revisions are object revisions. Provider snapshot revisions are opaque.
     pub fn recheck_next_action(
         &self,
-        index: usize,
+        completed: &[Revision],
         context: &ContextSnapshot,
         authorization: &AuthorizationContext,
     ) -> Result<(), PlanError> {
-        if index == 0 {
+        if completed.is_empty() {
             return self.recheck(context, authorization);
         }
         let action = self
             .plan
             .actions
-            .get(index)
+            .get(completed.len())
             .ok_or(PlanError::Unauthorized)?;
-        let original = self
-            .plan
-            .source_request()
-            .object(&action.target)
-            .ok_or(PlanError::Stale)?;
-        let mut targets = context.objects.iter().filter(|o| o.id == action.target);
+        let mut expected = self.plan.source_request().context.clone();
         if authorization.source_revision != context.revision
-            || targets.next() != Some(original)
-            || targets.next().is_some()
+            || context.revision == expected.revision
         {
+            return Err(PlanError::Stale);
+        }
+        expected.revision = context.revision;
+        for (prior, &revision) in self.plan.actions.iter().zip(completed) {
+            let range = match prior.action {
+                EventAction::CreateEvent { range } | EventAction::MoveEvent { range } => range,
+                // Translation cannot currently produce these. Require an explicit
+                // projection contract before admitting either into a batch.
+                EventAction::UpdateEvent { .. } | EventAction::DeleteEvent => {
+                    return Err(PlanError::Stale);
+                }
+            };
+            let object = expected
+                .objects
+                .iter_mut()
+                .find(|o| o.id == prior.target)
+                .ok_or(PlanError::Stale)?;
+            object.revision = Some(revision);
+            object.time.value = FieldState::known(range);
+            object.time.provenance = Provenance::IntegrationFact;
+            for fact in expected
+                .facts
+                .iter_mut()
+                .filter(|f| f.object_id == prior.target)
+            {
+                if matches!(fact.value, FactValue::ScheduledTime(_)) {
+                    fact.value = FactValue::ScheduledTime(range);
+                    fact.provenance = Provenance::IntegrationFact;
+                }
+            }
+        }
+        if &expected != context {
             return Err(PlanError::Stale);
         }
         self.plan

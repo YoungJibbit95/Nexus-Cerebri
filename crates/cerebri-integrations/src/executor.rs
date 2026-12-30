@@ -201,6 +201,7 @@ pub fn execute<A: IntegrationAdapter, L: ActionLedger>(
         result.error = Some(error);
     } else {
         result.status = ExecutionStatus::Executed;
+        let mut completed = Vec::new();
         for (index, action) in plan.actions().iter().enumerate() {
             if index > 0 {
                 let check = adapter
@@ -208,7 +209,11 @@ pub fn execute<A: IntegrationAdapter, L: ActionLedger>(
                     .map_err(ExecutionError::Adapter)
                     .and_then(|current| {
                         authorized
-                            .recheck_next_action(index, &current.context, &current.authorization)
+                            .recheck_next_action(
+                                &completed,
+                                &current.context,
+                                &current.authorization,
+                            )
                             .map_err(ExecutionError::Preconditions)?;
                         if !adapter
                             .capabilities()
@@ -229,6 +234,7 @@ pub fn execute<A: IntegrationAdapter, L: ActionLedger>(
             }
             match adapter.apply(action) {
                 Ok(receipt) => {
+                    completed.push(receipt.revision);
                     result.actions[index].status = ActionStatus::Succeeded;
                     result.actions[index].provider = Some(receipt);
                 }
