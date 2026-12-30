@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { planner, request, candidates, ranked, timeLabel, candidateIdentity } from '$lib/planning-display';
-  import { plannerSemanticLegend } from '$lib/visual-grammar';
+  import { planner, request, candidates, ranked, timeLabel, candidateIdentity } from '#lib/planning-display.ts';
+  import { plannerSemanticLegend } from '#lib/visual-grammar.ts';
   import AuthorityRail from './AuthorityRail.svelte';
   import SemanticLegend from './SemanticLegend.svelte';
   import CandidateField from './CandidateField.svelte';

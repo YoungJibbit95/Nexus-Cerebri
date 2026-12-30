@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import MarkdownIt from 'markdown-it';
 import { posix } from 'node:path';
-import { docsData } from '$lib/generated/docs-data';
+import { docsData } from '#lib/generated/docs-data.ts';
 
 export const prerender = true;
 

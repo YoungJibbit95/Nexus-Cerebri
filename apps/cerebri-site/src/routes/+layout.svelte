@@ -1,18 +1,17 @@
 <script lang="ts">
   import '../app.css';
-  import { base } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
   import { onNavigate } from '$app/navigation';
   import { page } from '$app/state';
   import { onMount } from 'svelte';
-  import DepthControl from '$lib/components/DepthControl.svelte';
-  import SpaceEnvironment from '$lib/components/SpaceEnvironment.svelte';
-  import { primaryNav } from '$lib/site';
+  import DepthControl from '#lib/components/DepthControl.svelte';
+  import SpaceEnvironment from '#lib/components/SpaceEnvironment.svelte';
+  import { primaryNav } from '#lib/site.ts';
 
   let { children } = $props();
   let menuOpen = $state(false);
   let scrolled = $state(false);
-  const href = (path: string) => base + path;
-  const active = (path: string) => path === '/' ? page.url.pathname === base + '/' : page.url.pathname.startsWith(base + path);
+  const active = (path: string) => page.url.pathname.startsWith(resolve(path));
 
   onMount(() => {
     const update = () => (scrolled = window.scrollY > 24);
@@ -37,8 +36,8 @@
 <SpaceEnvironment />
 
 <header class:scrolled class="site-header">
-  <a class="brand" href={href('/')} aria-label="Nexus Cerebri home">
-    <span class="brand-mark"><img src={href('/nexus-cerebri-logo.png')} alt="" /></span>
+  <a class="brand" href={resolve('/')} aria-label="Nexus Cerebri home">
+    <span class="brand-mark"><img src={asset('nexus-cerebri-logo.png')} alt="" /></span>
     <span class="brand-copy"><strong><span>Nexus</span> Cerebri</strong><small>OPEN-SOURCE PLANNING PROJECT</small></span>
   </a>
   <button
@@ -49,11 +48,11 @@
   ><span>Navigation</span><i aria-hidden="true"></i></button>
   <nav id="primary-navigation" class:open={menuOpen} aria-label="Primary">
     {#each primaryNav as item}
-      <a class:active={active(item.href)} aria-current={active(item.href) ? 'page' : undefined} href={href(item.href)} onclick={() => (menuOpen = false)}>
+      <a class:active={active(item.href)} aria-current={active(item.href) ? 'page' : undefined} href={resolve(item.href)} onclick={() => (menuOpen = false)}>
         {item.label}
       </a>
     {/each}
-    <a class:active={active('/lab/')} class="lab-link" aria-current={active('/lab/') ? 'page' : undefined} href={href('/lab/')} onclick={() => (menuOpen = false)}>Lab</a>
+    <a class:active={active('lab/')} class="lab-link" aria-current={active('lab/') ? 'page' : undefined} href={resolve('lab/')} onclick={() => (menuOpen = false)}>Lab</a>
   </nav>
   <DepthControl />
 </header>
@@ -70,8 +69,8 @@
     <span>The current planner follows fixed rules. Neural networks and learned planning remain research goals.</span>
   </div>
   <div class="footer-links">
-    <a href={href('/docs/project/')}>Project <span>↗</span></a>
-    <a href={href('/docs/changelog/')}>Changelog <span>↗</span></a>
+    <a href={resolve('docs/project/')}>Project <span>↗</span></a>
+    <a href={resolve('docs/changelog/')}>Changelog <span>↗</span></a>
     <a href="https://github.com/YoungJibbit95/Nexus-Cerebri">GitHub <span>↗</span></a>
   </div>
 </footer>

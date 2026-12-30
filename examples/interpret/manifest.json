@@ -1,0 +1,1006 @@
+{
+  "schema": "cerebri.interpret.fixture/v1",
+  "reference_time": "2026-03-25T09:00:00Z",
+  "timezone": "Europe/Berlin",
+  "samples": [
+    {
+      "id": "de-draft-tomorrow-duration",
+      "locale": "DE",
+      "text": "Erstelle einen Termin morgen um 9 Uhr für 60 Minuten.",
+      "outcome": {
+        "outcome": "DRAFT",
+        "intent": "CREATE_EVENT_DRAFT",
+        "slots": {
+          "START": {
+            "key": "START",
+            "value": {
+              "kind": "START",
+              "value": "2026-03-26T08:00:00Z"
+            },
+            "span": {
+              "start": 22,
+              "end": 37
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_COMBINATION",
+              "rule_ids": [
+                "DATE_RELATIVE",
+                "TIME_OF_DAY"
+              ]
+            }
+          },
+          "DURATION": {
+            "key": "DURATION",
+            "value": {
+              "kind": "DURATION",
+              "value": 3600
+            },
+            "span": {
+              "start": 43,
+              "end": 53
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_RULE",
+              "rule_id": "DURATION"
+            }
+          }
+        },
+        "span": {
+          "start": 22,
+          "end": 53
+        }
+      },
+      "trace": [
+        {
+          "rule_id": "INTENT_CREATE",
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "produced": null
+        },
+        {
+          "rule_id": "DATE_RELATIVE",
+          "span": {
+            "start": 22,
+            "end": 28
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TIME_OF_DAY",
+          "span": {
+            "start": 32,
+            "end": 37
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "DURATION",
+          "span": {
+            "start": 43,
+            "end": 53
+          },
+          "produced": "DURATION"
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "utf16": {
+            "start": 0,
+            "end": 8
+          },
+          "text": "Erstelle"
+        },
+        {
+          "span": {
+            "start": 22,
+            "end": 28
+          },
+          "utf16": {
+            "start": 22,
+            "end": 28
+          },
+          "text": "morgen"
+        },
+        {
+          "span": {
+            "start": 22,
+            "end": 37
+          },
+          "utf16": {
+            "start": 22,
+            "end": 37
+          },
+          "text": "morgen um 9 Uhr"
+        },
+        {
+          "span": {
+            "start": 22,
+            "end": 53
+          },
+          "utf16": {
+            "start": 22,
+            "end": 52
+          },
+          "text": "morgen um 9 Uhr für 60 Minuten"
+        },
+        {
+          "span": {
+            "start": 32,
+            "end": 37
+          },
+          "utf16": {
+            "start": 32,
+            "end": 37
+          },
+          "text": "9 Uhr"
+        },
+        {
+          "span": {
+            "start": 43,
+            "end": 53
+          },
+          "utf16": {
+            "start": 42,
+            "end": 52
+          },
+          "text": "60 Minuten"
+        }
+      ]
+    },
+    {
+      "id": "de-draft-next-weekday",
+      "locale": "DE",
+      "text": "Plane nächsten Dienstag um 14:30 Uhr.",
+      "outcome": {
+        "outcome": "DRAFT",
+        "intent": "CREATE_EVENT_DRAFT",
+        "slots": {
+          "START": {
+            "key": "START",
+            "value": {
+              "kind": "START",
+              "value": "2026-03-31T12:30:00Z"
+            },
+            "span": {
+              "start": 16,
+              "end": 37
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_COMBINATION",
+              "rule_ids": [
+                "DATE_WEEKDAY",
+                "TIME_OF_DAY"
+              ]
+            }
+          }
+        },
+        "span": {
+          "start": 16,
+          "end": 37
+        }
+      },
+      "trace": [
+        {
+          "rule_id": "INTENT_CREATE",
+          "span": {
+            "start": 0,
+            "end": 5
+          },
+          "produced": null
+        },
+        {
+          "rule_id": "DATE_WEEKDAY",
+          "span": {
+            "start": 16,
+            "end": 24
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TIME_OF_DAY",
+          "span": {
+            "start": 28,
+            "end": 37
+          },
+          "produced": "START"
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 0,
+            "end": 5
+          },
+          "utf16": {
+            "start": 0,
+            "end": 5
+          },
+          "text": "Plane"
+        },
+        {
+          "span": {
+            "start": 16,
+            "end": 24
+          },
+          "utf16": {
+            "start": 15,
+            "end": 23
+          },
+          "text": "Dienstag"
+        },
+        {
+          "span": {
+            "start": 16,
+            "end": 37
+          },
+          "utf16": {
+            "start": 15,
+            "end": 36
+          },
+          "text": "Dienstag um 14:30 Uhr"
+        },
+        {
+          "span": {
+            "start": 28,
+            "end": 37
+          },
+          "utf16": {
+            "start": 27,
+            "end": 36
+          },
+          "text": "14:30 Uhr"
+        }
+      ]
+    },
+    {
+      "id": "en-draft-next-monday",
+      "locale": "EN",
+      "text": "Schedule a meeting next Monday at 9am for 45 minutes.",
+      "outcome": {
+        "outcome": "DRAFT",
+        "intent": "CREATE_EVENT_DRAFT",
+        "slots": {
+          "START": {
+            "key": "START",
+            "value": {
+              "kind": "START",
+              "value": "2026-03-30T07:00:00Z"
+            },
+            "span": {
+              "start": 24,
+              "end": 37
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_COMBINATION",
+              "rule_ids": [
+                "DATE_WEEKDAY",
+                "TIME_OF_DAY"
+              ]
+            }
+          },
+          "DURATION": {
+            "key": "DURATION",
+            "value": {
+              "kind": "DURATION",
+              "value": 2700
+            },
+            "span": {
+              "start": 42,
+              "end": 52
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_RULE",
+              "rule_id": "DURATION"
+            }
+          }
+        },
+        "span": {
+          "start": 24,
+          "end": 52
+        }
+      },
+      "trace": [
+        {
+          "rule_id": "INTENT_CREATE",
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "produced": null
+        },
+        {
+          "rule_id": "DATE_WEEKDAY",
+          "span": {
+            "start": 24,
+            "end": 30
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TIME_OF_DAY",
+          "span": {
+            "start": 34,
+            "end": 37
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "DURATION",
+          "span": {
+            "start": 42,
+            "end": 52
+          },
+          "produced": "DURATION"
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "utf16": {
+            "start": 0,
+            "end": 8
+          },
+          "text": "Schedule"
+        },
+        {
+          "span": {
+            "start": 24,
+            "end": 30
+          },
+          "utf16": {
+            "start": 24,
+            "end": 30
+          },
+          "text": "Monday"
+        },
+        {
+          "span": {
+            "start": 24,
+            "end": 37
+          },
+          "utf16": {
+            "start": 24,
+            "end": 37
+          },
+          "text": "Monday at 9am"
+        },
+        {
+          "span": {
+            "start": 24,
+            "end": 52
+          },
+          "utf16": {
+            "start": 24,
+            "end": 52
+          },
+          "text": "Monday at 9am for 45 minutes"
+        },
+        {
+          "span": {
+            "start": 34,
+            "end": 37
+          },
+          "utf16": {
+            "start": 34,
+            "end": 37
+          },
+          "text": "9am"
+        },
+        {
+          "span": {
+            "start": 42,
+            "end": 52
+          },
+          "utf16": {
+            "start": 42,
+            "end": 52
+          },
+          "text": "45 minutes"
+        }
+      ]
+    },
+    {
+      "id": "de-clarify-missing-time",
+      "locale": "DE",
+      "text": "Erstelle einen Termin morgen.",
+      "outcome": {
+        "outcome": "CLARIFICATION_NEEDED",
+        "missing": [
+          "START"
+        ],
+        "conflicting": [],
+        "spans": [
+          {
+            "start": 22,
+            "end": 28
+          }
+        ]
+      },
+      "trace": [
+        {
+          "rule_id": "INTENT_CREATE",
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "produced": null
+        },
+        {
+          "rule_id": "DATE_RELATIVE",
+          "span": {
+            "start": 22,
+            "end": 28
+          },
+          "produced": "START"
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "utf16": {
+            "start": 0,
+            "end": 8
+          },
+          "text": "Erstelle"
+        },
+        {
+          "span": {
+            "start": 22,
+            "end": 28
+          },
+          "utf16": {
+            "start": 22,
+            "end": 28
+          },
+          "text": "morgen"
+        }
+      ]
+    },
+    {
+      "id": "de-clarify-conflicting-times",
+      "locale": "DE",
+      "text": "Erstelle einen Termin morgen um 9 Uhr oder um 10 Uhr.",
+      "outcome": {
+        "outcome": "CLARIFICATION_NEEDED",
+        "missing": [],
+        "conflicting": [
+          "START"
+        ],
+        "spans": [
+          {
+            "start": 32,
+            "end": 37
+          },
+          {
+            "start": 46,
+            "end": 52
+          }
+        ]
+      },
+      "trace": [
+        {
+          "rule_id": "INTENT_CREATE",
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "produced": null
+        },
+        {
+          "rule_id": "DATE_RELATIVE",
+          "span": {
+            "start": 22,
+            "end": 28
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TIME_OF_DAY",
+          "span": {
+            "start": 32,
+            "end": 37
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TIME_OF_DAY",
+          "span": {
+            "start": 46,
+            "end": 52
+          },
+          "produced": "START"
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "utf16": {
+            "start": 0,
+            "end": 8
+          },
+          "text": "Erstelle"
+        },
+        {
+          "span": {
+            "start": 22,
+            "end": 28
+          },
+          "utf16": {
+            "start": 22,
+            "end": 28
+          },
+          "text": "morgen"
+        },
+        {
+          "span": {
+            "start": 32,
+            "end": 37
+          },
+          "utf16": {
+            "start": 32,
+            "end": 37
+          },
+          "text": "9 Uhr"
+        },
+        {
+          "span": {
+            "start": 46,
+            "end": 52
+          },
+          "utf16": {
+            "start": 46,
+            "end": 52
+          },
+          "text": "10 Uhr"
+        }
+      ]
+    },
+    {
+      "id": "de-unsupported-multiple-events",
+      "locale": "DE",
+      "text": "Erstelle einen Termin morgen und übermorgen um 9 Uhr.",
+      "outcome": {
+        "outcome": "UNSUPPORTED",
+        "reason": "MULTIPLE_EVENTS"
+      },
+      "trace": [
+        {
+          "rule_id": "INTENT_CREATE",
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "produced": null
+        },
+        {
+          "rule_id": "DATE_RELATIVE",
+          "span": {
+            "start": 22,
+            "end": 28
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "DATE_RELATIVE",
+          "span": {
+            "start": 33,
+            "end": 44
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TIME_OF_DAY",
+          "span": {
+            "start": 48,
+            "end": 53
+          },
+          "produced": "START"
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "utf16": {
+            "start": 0,
+            "end": 8
+          },
+          "text": "Erstelle"
+        },
+        {
+          "span": {
+            "start": 22,
+            "end": 28
+          },
+          "utf16": {
+            "start": 22,
+            "end": 28
+          },
+          "text": "morgen"
+        },
+        {
+          "span": {
+            "start": 33,
+            "end": 44
+          },
+          "utf16": {
+            "start": 33,
+            "end": 43
+          },
+          "text": "übermorgen"
+        },
+        {
+          "span": {
+            "start": 48,
+            "end": 53
+          },
+          "utf16": {
+            "start": 47,
+            "end": 52
+          },
+          "text": "9 Uhr"
+        }
+      ]
+    },
+    {
+      "id": "de-unsupported-non-calendar",
+      "locale": "DE",
+      "text": "Wie ist das Wetter morgen?",
+      "outcome": {
+        "outcome": "UNSUPPORTED",
+        "reason": "NON_CALENDAR_DOMAIN"
+      },
+      "trace": [
+        {
+          "rule_id": "DOMAIN_GUARD",
+          "span": {
+            "start": 12,
+            "end": 18
+          },
+          "produced": null
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 12,
+            "end": 18
+          },
+          "utf16": {
+            "start": 12,
+            "end": 18
+          },
+          "text": "Wetter"
+        }
+      ]
+    },
+    {
+      "id": "de-draft-negated-with-title",
+      "locale": "DE",
+      "text": "Erstelle keinen Termin morgen um 9 Uhr namens Zahnarzt.",
+      "outcome": {
+        "outcome": "DRAFT",
+        "intent": "CREATE_EVENT_DRAFT",
+        "slots": {
+          "TITLE": {
+            "key": "TITLE",
+            "value": {
+              "kind": "TITLE",
+              "value": "Zahnarzt."
+            },
+            "span": {
+              "start": 46,
+              "end": 55
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_RULE",
+              "rule_id": "TITLE"
+            }
+          },
+          "START": {
+            "key": "START",
+            "value": {
+              "kind": "START",
+              "value": "2026-03-26T08:00:00Z"
+            },
+            "span": {
+              "start": 23,
+              "end": 38
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_COMBINATION",
+              "rule_ids": [
+                "DATE_RELATIVE",
+                "TIME_OF_DAY"
+              ]
+            }
+          },
+          "NEGATION": {
+            "key": "NEGATION",
+            "value": {
+              "kind": "NEGATION",
+              "value": {
+                "start": 9,
+                "end": 15
+              }
+            },
+            "span": {
+              "start": 9,
+              "end": 15
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_RULE",
+              "rule_id": "NEGATION"
+            }
+          }
+        },
+        "span": {
+          "start": 9,
+          "end": 55
+        }
+      },
+      "trace": [
+        {
+          "rule_id": "INTENT_CREATE",
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "produced": null
+        },
+        {
+          "rule_id": "NEGATION",
+          "span": {
+            "start": 9,
+            "end": 15
+          },
+          "produced": "NEGATION"
+        },
+        {
+          "rule_id": "DATE_RELATIVE",
+          "span": {
+            "start": 23,
+            "end": 29
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TIME_OF_DAY",
+          "span": {
+            "start": 33,
+            "end": 38
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TITLE",
+          "span": {
+            "start": 46,
+            "end": 55
+          },
+          "produced": "TITLE"
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 0,
+            "end": 8
+          },
+          "utf16": {
+            "start": 0,
+            "end": 8
+          },
+          "text": "Erstelle"
+        },
+        {
+          "span": {
+            "start": 9,
+            "end": 15
+          },
+          "utf16": {
+            "start": 9,
+            "end": 15
+          },
+          "text": "keinen"
+        },
+        {
+          "span": {
+            "start": 9,
+            "end": 55
+          },
+          "utf16": {
+            "start": 9,
+            "end": 55
+          },
+          "text": "keinen Termin morgen um 9 Uhr namens Zahnarzt."
+        },
+        {
+          "span": {
+            "start": 23,
+            "end": 29
+          },
+          "utf16": {
+            "start": 23,
+            "end": 29
+          },
+          "text": "morgen"
+        },
+        {
+          "span": {
+            "start": 23,
+            "end": 38
+          },
+          "utf16": {
+            "start": 23,
+            "end": 38
+          },
+          "text": "morgen um 9 Uhr"
+        },
+        {
+          "span": {
+            "start": 33,
+            "end": 38
+          },
+          "utf16": {
+            "start": 33,
+            "end": 38
+          },
+          "text": "9 Uhr"
+        },
+        {
+          "span": {
+            "start": 46,
+            "end": 55
+          },
+          "utf16": {
+            "start": 46,
+            "end": 55
+          },
+          "text": "Zahnarzt."
+        }
+      ]
+    },
+    {
+      "id": "en-unknown",
+      "locale": "EN",
+      "text": "Hello there.",
+      "outcome": {
+        "outcome": "UNKNOWN"
+      },
+      "trace": [],
+      "spans": []
+    },
+    {
+      "id": "de-unicode-offsets",
+      "locale": "DE",
+      "text": "📅 Erstelle einen Termin übermorgen um 9 Uhr – bitte pünktlich.",
+      "outcome": {
+        "outcome": "DRAFT",
+        "intent": "CREATE_EVENT_DRAFT",
+        "slots": {
+          "START": {
+            "key": "START",
+            "value": {
+              "kind": "START",
+              "value": "2026-03-27T08:00:00Z"
+            },
+            "span": {
+              "start": 27,
+              "end": 47
+            },
+            "origin": "USER_TEXT",
+            "derivation": {
+              "kind": "DETERMINISTIC_COMBINATION",
+              "rule_ids": [
+                "DATE_RELATIVE",
+                "TIME_OF_DAY"
+              ]
+            }
+          }
+        },
+        "span": {
+          "start": 27,
+          "end": 47
+        }
+      },
+      "trace": [
+        {
+          "rule_id": "INTENT_CREATE",
+          "span": {
+            "start": 5,
+            "end": 13
+          },
+          "produced": null
+        },
+        {
+          "rule_id": "DATE_RELATIVE",
+          "span": {
+            "start": 27,
+            "end": 38
+          },
+          "produced": "START"
+        },
+        {
+          "rule_id": "TIME_OF_DAY",
+          "span": {
+            "start": 42,
+            "end": 47
+          },
+          "produced": "START"
+        }
+      ],
+      "spans": [
+        {
+          "span": {
+            "start": 5,
+            "end": 13
+          },
+          "utf16": {
+            "start": 3,
+            "end": 11
+          },
+          "text": "Erstelle"
+        },
+        {
+          "span": {
+            "start": 27,
+            "end": 38
+          },
+          "utf16": {
+            "start": 25,
+            "end": 35
+          },
+          "text": "übermorgen"
+        },
+        {
+          "span": {
+            "start": 27,
+            "end": 47
+          },
+          "utf16": {
+            "start": 25,
+            "end": 44
+          },
+          "text": "übermorgen um 9 Uhr"
+        },
+        {
+          "span": {
+            "start": 42,
+            "end": 47
+          },
+          "utf16": {
+            "start": 39,
+            "end": 44
+          },
+          "text": "9 Uhr"
+        }
+      ]
+    }
+  ]
+}

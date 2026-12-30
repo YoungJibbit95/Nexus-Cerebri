@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { TruthKind } from '$lib/site';
+  import type { TruthKind } from '#lib/site.ts';
 
   let { kind, label, caption, textAlternative, children }: {
     kind: TruthKind;

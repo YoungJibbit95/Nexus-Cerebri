@@ -39,6 +39,15 @@ This changelog maintains two independent histories:
 **Release qualification:** `Undergoing release qualification`
 **Published release:** `None`
 
+### 2026-12-30 — PR #59 review and compatibility
+
+- Check the complete expected calendar state and fresh permissions between batch
+  actions. Preserve successful receipts and stop on unexpected changes.
+- Keep nested relative dates intact and reject misleading partial time and duration matches.
+- Update audited dependencies and migrate the static site to SvelteKit 3.
+  [ADR-0019](docs/architecture/decisions/ADR-0019-ci-dependency-compatibility.md)
+  documents the changed Rust time types, IANA data and serializer pin.
+
 ### 2026-09-30 — Application integration foundation
 
 - Add the independently versioned Integration 0.1 manifest and non-executing single-event

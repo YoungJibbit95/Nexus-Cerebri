@@ -12,6 +12,6 @@
     "test:node": "node --test bindings/node/test.mjs"
   },
   "devDependencies": {
-    "markdown-it": "14.3.2"
+    "markdown-it": "14.5.0"
   }
 }

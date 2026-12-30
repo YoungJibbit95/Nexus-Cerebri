@@ -1,4 +1,4 @@
-import { runtimeData } from '$lib/generated/runtime-data';
+import { runtimeData } from '#lib/generated/runtime-data.ts';
 
 // Display coordinates and identity only; classification and order remain Rust output.
 export const planner = runtimeData.plannerResult;

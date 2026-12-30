@@ -201,9 +201,40 @@ pub fn execute<A: IntegrationAdapter, L: ActionLedger>(
         result.error = Some(error);
     } else {
         result.status = ExecutionStatus::Executed;
+        let mut completed = Vec::new();
         for (index, action) in plan.actions().iter().enumerate() {
+            if index > 0 {
+                let check = adapter
+                    .preflight(plan)
+                    .map_err(ExecutionError::Adapter)
+                    .and_then(|current| {
+                        authorized
+                            .recheck_next_action(
+                                &completed,
+                                &current.context,
+                                &current.authorization,
+                            )
+                            .map_err(ExecutionError::Preconditions)?;
+                        if !adapter
+                            .capabilities()
+                            .contains(&action.action.kind().into())
+                        {
+                            return Err(ExecutionError::Adapter(
+                                AdapterError::UnsupportedCapability,
+                            ));
+                        }
+                        Ok(())
+                    });
+                if let Err(error) = check {
+                    // Earlier receipts are final. No write was attempted for this action.
+                    result.status = ExecutionStatus::Partial;
+                    result.error = Some(error);
+                    break;
+                }
+            }
             match adapter.apply(action) {
                 Ok(receipt) => {
+                    completed.push(receipt.revision);
                     result.actions[index].status = ActionStatus::Succeeded;
                     result.actions[index].provider = Some(receipt);
                 }

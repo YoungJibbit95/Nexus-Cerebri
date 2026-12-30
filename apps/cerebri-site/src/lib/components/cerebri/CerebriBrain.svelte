@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { brainModules, mix, ramp, focusStrength } from './brain-geometry';
-  import { candidates, busy, durationPosition, scopeStart, scopeEnd, timeLabel } from '$lib/planning-display';
+  import { candidates, busy, durationPosition, scopeStart, scopeEnd, timeLabel } from '#lib/planning-display.ts';
 
   let { progress = 0, activation = 1, mobile = false, overview = false, centered = false }: {
     progress?: number; activation?: number; mobile?: boolean; overview?: boolean; centered?: boolean;

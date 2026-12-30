@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
   let { data } = $props();
 
   const groups = [
@@ -11,6 +11,7 @@
     ['Archive', 'archive/', 'Historical material kept for traceability']
   ] as const;
 
+  const docHref = (slug: string) => resolve(`docs/${slug}/`);
   const groupDocs = (prefix: string) => data.docs.filter((doc: any) => doc.sourcePath.startsWith('docs/' + prefix));
   const rootDocs = $derived(data.docs.filter((doc: any) => !doc.sourcePath.startsWith('docs/')));
 </script>
@@ -32,14 +33,14 @@
   <article class="doc-group doc-group-primary">
     <header><div><small>START HERE</small><h2>Project entry points</h2><p>High-signal repository documents for understanding Cerebri before following narrower references.</p></div><span>{rootDocs.length} docs</span></header>
     {#each rootDocs as doc}
-      <a href={base + '/docs/' + doc.slug + '/'}><span>{doc.title}</span><small>{doc.sourcePath}</small><b aria-hidden="true">→</b></a>
+      <a href={docHref(doc.slug)}><span>{doc.title}</span><small>{doc.sourcePath}</small><b aria-hidden="true">→</b></a>
     {/each}
   </article>
   {#each groups as [label, prefix, description]}
     <article class="doc-group">
       <header><div><small>COLLECTION</small><h2>{label}</h2><p>{description}</p></div><span>{groupDocs(prefix).length} docs</span></header>
       {#each groupDocs(prefix) as doc}
-        <a href={base + '/docs/' + doc.slug + '/'}><span>{doc.title}</span><small>{doc.sourcePath}</small><b aria-hidden="true">→</b></a>
+        <a href={docHref(doc.slug)}><span>{doc.title}</span><small>{doc.sourcePath}</small><b aria-hidden="true">→</b></a>
       {/each}
     </article>
   {/each}

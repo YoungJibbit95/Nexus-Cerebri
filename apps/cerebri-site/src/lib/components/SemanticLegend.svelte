@@ -1,6 +1,6 @@
 <script lang="ts">
   import SemanticMark from './SemanticMark.svelte';
-  import type { SemanticLegendItem } from '$lib/visual-grammar';
+  import type { SemanticLegendItem } from '#lib/visual-grammar.ts';
 
   let { items, label = 'Semantic visual legend', compact = false }: {
     items: SemanticLegendItem[]; label?: string; compact?: boolean;

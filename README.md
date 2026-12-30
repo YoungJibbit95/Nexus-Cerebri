@@ -13,7 +13,7 @@
 [![REST](https://img.shields.io/badge/REST-%2Fv1-d1242f?style=for-the-badge)](apps/cerebri-api/src/main.rs)
 
 [![Rust](https://img.shields.io/badge/Rust-1.97.0-000000?style=flat-square\&logo=rust\&logoColor=white)](https://www.rust-lang.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-339933?style=flat-square\&logo=nodedotjs\&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.17%2B-339933?style=flat-square\&logo=nodedotjs\&logoColor=white)](https://nodejs.org/)
 [![Svelte](https://img.shields.io/badge/Svelte-Lab-FF3E00?style=flat-square\&logo=svelte\&logoColor=white)](https://svelte.dev/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=flat-square)](LICENSE)
 
@@ -275,7 +275,7 @@ See the [AI development policy](docs/en/ai-assisted-development.md) and [license
 
 ## Quick start
 
-The repository pins Rust **1.97.0**. Node.js **22.12+** is required for the Lab, Node bridge, official site and documentation tooling.
+The repository pins Rust **1.97.0**. Use Node.js **22.17+** for the official site and documentation tooling. The Lab and Node bridge support **22.12+**.
 
 Run commands from the repository root.
 

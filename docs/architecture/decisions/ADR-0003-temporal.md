@@ -33,3 +33,6 @@ Master section 6; Testing standard.
 ## 2026-09-20 follow-up
 
 Bounded daily/weekly recurrence is implemented by [ADR-0009](ADR-0009-bounded-temporal-diagnostics.md); plain local conversion still rejects gaps/folds.
+
+[Proposed ADR-0019](ADR-0019-ci-dependency-compatibility.md) records the package
+replacement and bundled IANA data update implemented for review in PR #59.

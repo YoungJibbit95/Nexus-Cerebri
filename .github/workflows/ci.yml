@@ -238,7 +238,9 @@ jobs:
 
   visual:
     name: Visual verification
-    runs-on: ubuntu-latest
+    # The reviewed Linux PNG hashes use Ubuntu 24.04. Requalify the renderer
+    # before migrating this job. Browser / E2E still runs on ubuntu-latest.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

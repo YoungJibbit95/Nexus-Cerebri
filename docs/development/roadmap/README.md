@@ -46,6 +46,28 @@ ML and learned ranking/search remain absent.
 [The current Changelog header](../../../CHANGELOG.md) remains the release-status authority;
 the dated entries below preserve earlier milestone context.
 
+## 2026-10-19 deterministic interpretation baseline (Milestone B1)
+
+The maintainer granted a **narrowly scoped amendment** to the ML restriction that opens exactly one
+milestone: the deterministic, non-neural interpretation baseline (Milestone B1 of the
+[development plan](neural-intelligence-development-plan.md); ADR-0017 Gate 1). The amendment covers
+deterministic text interpretation, typed interpretation drafts, rule-based temporal resolution,
+clarification cases, synthetic DE/EN fixtures and their verification — and nothing else.
+
+The restriction remains fully in force for neural training, ML inference, learned ranking, provider
+integration, execution and every milestone that is not explicitly approved. Opening any of those
+still requires its own amendment, its own ADR and its own qualification. ADR-0017 remains
+`Proposed`; B1 implements its Gate 1 without accepting it, and this milestone changes no accepted
+decision, no CPIR schema, no planner or ranking behaviour and no release status.
+
+The [bounded implementation](../progress/2026-10-19-deterministic-interpretation-baseline.md) adds
+`cerebri-semantics::interpret`: injected reference instant and IANA zone (no clock), typed
+interpretation drafts with UTF-8 source spans plus a defined UTF-16 presentation projection,
+clarification on missing, conflicting or DST-ambiguous temporal values, and a byte-exact
+synthetic DE/EN [fixture](../../../examples/interpret/manifest.json) with a drift test. See
+[ADR-0018](../../architecture/decisions/ADR-0018-deterministic-interpretation-baseline.md) for the
+contract, its disclosed deviations and its limitations.
+
 ## 2026-10-19 neural intelligence development plan (proposal)
 
 The maintainer-directed Neural Intelligence assignment adds a versioned

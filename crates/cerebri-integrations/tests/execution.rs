@@ -66,8 +66,7 @@ fn setup() -> (AuthorizedActionPlan, InMemoryAdapter, InMemoryActionLedger) {
     )
 }
 
-#[test]
-fn provider_move_refreshes_snapshot_facts_for_subsequent_planning() {
+fn move_request() -> PlanningRequest {
     use cerebri_constraints::{Fact, FactValue};
     let mut input = request();
     input.operation = Operation::Move;
@@ -87,6 +86,12 @@ fn provider_move_refreshes_snapshot_facts_for_subsequent_planning() {
         value: FactValue::ScheduledTime(range("2026-10-01T09:00:00Z", "2026-10-01T10:00:00Z")),
         provenance: Provenance::IntegrationFact,
     });
+    input
+}
+
+#[test]
+fn provider_move_refreshes_snapshot_facts_for_subsequent_planning() {
+    let mut input = move_request();
     let proposed = ProposedPlan::from_placements(
         &input,
         vec![placement(
@@ -111,6 +116,57 @@ fn provider_move_refreshes_snapshot_facts_for_subsequent_planning() {
     input.context = adapter.context;
     assert_eq!(validate_request(&input).state, ValidationState::Valid);
     assert_eq!(input.context.revision, Revision(2));
+}
+
+#[test]
+fn sequential_moves_require_a_free_slot_even_if_the_final_calendar_is_valid() {
+    use cerebri_constraints::FactValue;
+    for occupied in [false, true] {
+        let mut input = move_request();
+        input.budget.max_moved_objects = 2;
+        let mut second = input.context.objects[0].clone();
+        second.id = PlanningObjectId::new("second").unwrap();
+        second.time.value = FieldState::known(if occupied {
+            range("2026-10-01T10:00:00Z", "2026-10-01T11:00:00Z")
+        } else {
+            range("2026-10-01T11:00:00Z", "2026-10-01T12:00:00Z")
+        });
+        input.target_ids.push(second.id.clone());
+        let mut grant = input.planning_capability.mutations[0].clone();
+        grant.object_id = second.id.clone();
+        input.planning_capability.mutations.push(grant);
+        input.context.objects.push(second);
+        let plan = ProposedPlan::from_placements(
+            &input,
+            vec![
+                placement("busy", "2026-10-01T10:00:00Z", "2026-10-01T11:00:00Z"),
+                placement("second", "2026-10-01T09:00:00Z", "2026-10-01T10:00:00Z"),
+            ],
+        )
+        .validate(&input.context)
+        .unwrap()
+        .into_action_plan()
+        .unwrap();
+        let auth = authorization(&input, &plan);
+        let mut adapter = InMemoryAdapter::new(input.context.clone(), auth.clone());
+        let result = execute(
+            plan.authorize(&auth).unwrap(),
+            &mut adapter,
+            &mut InMemoryActionLedger::default(),
+        );
+        if occupied {
+            assert_eq!(result.status, ExecutionStatus::Rejected);
+            assert!(adapter.applied.is_empty());
+            assert_eq!(adapter.context, input.context);
+        } else {
+            assert_eq!(result.status, ExecutionStatus::Executed);
+            assert_eq!(adapter.applied.len(), 2);
+            assert_eq!(
+                adapter.context.facts[0].value,
+                FactValue::ScheduledTime(range("2026-10-01T10:00:00Z", "2026-10-01T11:00:00Z"))
+            );
+        }
+    }
 }
 #[test]
 fn authorized_plan_executes_and_replay_begins_no_new_mutation() {
@@ -149,6 +205,35 @@ fn stale_authorized_plan_is_rejected_before_side_effect() {
     );
 }
 #[test]
+fn restoring_a_grant_cannot_replay_a_rejected_execution_claim() {
+    let (plan, mut adapter, mut ledger) = setup();
+    let original = adapter.authorization.clone();
+    let duplicate = action_plan(&request()).authorize(&original).unwrap();
+    adapter.authorization.execution_grants.clear();
+    let rejected = execute(plan, &mut adapter, &mut ledger);
+    assert_eq!(rejected.status, ExecutionStatus::Rejected);
+    assert_eq!(
+        ledger.state(&rejected.plan_id),
+        Some(OperationalState::Rejected)
+    );
+    assert!(
+        rejected
+            .actions
+            .iter()
+            .all(|action| action.status == ActionStatus::Skipped)
+    );
+    adapter.authorization = original;
+    let retry = execute(duplicate, &mut adapter, &mut ledger);
+    assert_eq!(retry.plan_id, rejected.plan_id);
+    assert_eq!(
+        retry.error,
+        Some(ExecutionError::Ledger(LedgerError::Replay))
+    );
+    assert_eq!(ledger.result(&rejected.plan_id), Some(&rejected));
+    assert!(adapter.applied.is_empty());
+}
+
+#[test]
 fn revoked_authorization_confirmation_policy_or_adapter_capability_blocks_execution() {
     for variant in 0..4 {
         let (plan, mut adapter, mut ledger) = setup();
@@ -163,8 +248,7 @@ fn revoked_authorization_confirmation_policy_or_adapter_capability_blocks_execut
         assert!(adapter.applied.is_empty());
     }
 }
-#[test]
-fn multi_action_partial_failure_preserves_order_and_skips_remaining_actions() {
+fn multi_action_setup() -> (AuthorizedActionPlan, InMemoryAdapter) {
     let mut input = request();
     let original = input.context.objects[0].clone();
     for id in ["second", "third"] {
@@ -190,10 +274,18 @@ fn multi_action_partial_failure_preserves_order_and_skips_remaining_actions() {
         .into_action_plan()
         .unwrap();
     let auth = authorization(&input, &plan);
-    let mut adapter = InMemoryAdapter::new(input.context, auth.clone());
+    (
+        plan.authorize(&auth).unwrap(),
+        InMemoryAdapter::new(input.context, auth),
+    )
+}
+
+#[test]
+fn multi_action_partial_failure_preserves_order_and_skips_remaining_actions() {
+    let (plan, mut adapter) = multi_action_setup();
     adapter.fail_on = Some(PlanningObjectId::new("second").unwrap());
     let mut ledger = InMemoryActionLedger::default();
-    let result = execute(plan.authorize(&auth).unwrap(), &mut adapter, &mut ledger);
+    let result = execute(plan, &mut adapter, &mut ledger);
     assert_eq!(result.status, ExecutionStatus::Partial);
     assert_eq!(
         result
@@ -327,4 +419,260 @@ fn lost_completion_record_requires_recovery_and_retains_replay_claim() {
         Some(ExecutionError::Ledger(LedgerError::Replay))
     );
     assert_eq!(adapter.applied.len(), 1);
+}
+
+#[test]
+fn multi_action_refresh_allows_own_writes_and_stops_on_revocation() {
+    struct Changing(InMemoryAdapter, u8);
+    impl IntegrationAdapter for Changing {
+        fn capabilities(&self) -> Vec<Capability> {
+            self.0.capabilities()
+        }
+        fn preflight(&self, plan: &ActionPlan) -> Result<ExecutionPreflight, AdapterError> {
+            self.0.preflight(plan)
+        }
+        fn apply(&mut self, action: &Action) -> Result<ProviderReceipt, AdapterError> {
+            let receipt = self.0.apply(action)?;
+            if self.0.applied.len() == 1 {
+                match self.1 {
+                    1 => self.0.authorization.execution_grants.clear(),
+                    2 => self.0.authorization.confirmed_plan_ids.clear(),
+                    3 => self.0.authorization.policy.policy_version.0 += 1,
+                    4 => self.0.supported.clear(),
+                    5 => self.0.authorization.source_revision.0 += 1,
+                    6 => {
+                        self.0
+                            .context
+                            .objects
+                            .iter_mut()
+                            .find(|o| o.id.as_str() == "second")
+                            .unwrap()
+                            .revision = Some(Revision(17))
+                    }
+                    7 => {
+                        // Fresh authorization for a new snapshot cannot validate a new conflict.
+                        let busy = self
+                            .0
+                            .context
+                            .objects
+                            .iter_mut()
+                            .find(|o| o.id.as_str() == "busy")
+                            .unwrap();
+                        busy.time.value = FieldState::known(range(
+                            "2026-10-01T10:30:00Z",
+                            "2026-10-01T11:00:00Z",
+                        ));
+                        self.0.context.revision.0 += 1;
+                        self.0.authorization.source_revision = self.0.context.revision;
+                    }
+                    8 => self.0.context.objects[0].revision = Some(Revision(42)),
+                    9 => {
+                        self.0.context.objects[0].time.value =
+                            FieldState::known(range("2026-10-01T11:30:00Z", "2026-10-01T12:00:00Z"))
+                    }
+                    _ => {}
+                }
+            }
+            Ok(receipt)
+        }
+    }
+    for variant in 0..=9 {
+        let (plan, initial) = multi_action_setup();
+        let mut adapter = Changing(initial, variant);
+        let mut ledger = InMemoryActionLedger::default();
+        let result = execute(plan, &mut adapter, &mut ledger);
+        if variant == 0 {
+            assert_eq!(result.status, ExecutionStatus::Executed);
+            assert_eq!(adapter.0.applied.len(), 3);
+            continue;
+        }
+        assert_eq!(result.status, ExecutionStatus::Partial);
+        assert_eq!(result.actions[0].status, ActionStatus::Succeeded);
+        assert!(result.actions[0].provider.is_some());
+        assert!(
+            result.actions[1..]
+                .iter()
+                .all(|a| a.status == ActionStatus::Skipped && a.provider.is_none())
+        );
+        let error = match variant {
+            1 | 2 => ExecutionError::Preconditions(PlanError::Unauthorized),
+            3 => ExecutionError::Preconditions(PlanError::PolicyChanged),
+            4 => ExecutionError::Adapter(AdapterError::UnsupportedCapability),
+            _ => ExecutionError::Preconditions(PlanError::Stale),
+        };
+        assert_eq!(result.error, Some(error));
+        assert_eq!(ledger.result(&result.plan_id), Some(&result));
+        let (retry, _) = multi_action_setup();
+        assert_eq!(
+            execute(retry, &mut adapter, &mut ledger).error,
+            Some(ExecutionError::Ledger(LedgerError::Replay))
+        );
+        assert_eq!(adapter.0.applied.len(), 1);
+    }
+}
+
+// A single-plan fixture, not a production ledger. The provider and worker
+// write independent records so recovery cannot infer an effect from a claim.
+#[test]
+#[cfg(unix)]
+fn process_loss_preserves_claim_and_provider_receipt_after_revocation() {
+    use std::fs::{self, File};
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    fn fixture_worker() -> bool {
+        std::env::var_os("CEREBRI_FIXTURE_WORKER").is_some_and(|path| {
+            let path = PathBuf::from(path);
+            path == std::env::current_dir().unwrap()
+                && path == std::env::temp_dir()
+                && path
+                    .file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with("cerebri-restart-"))
+        })
+    }
+
+    struct Journal(PathBuf);
+    impl ActionLedger for Journal {
+        fn claim(&mut self, plan: &ActionPlan) -> Result<(), LedgerError> {
+            let keys = plan
+                .actions()
+                .iter()
+                .map(|a| &a.idempotency_key)
+                .collect::<Vec<_>>();
+            let file = File::create_new(self.0.join("claim")).map_err(|error| {
+                if error.kind() == std::io::ErrorKind::AlreadyExists {
+                    LedgerError::Replay
+                } else {
+                    LedgerError::Unavailable
+                }
+            })?;
+            serde_json::to_writer(&file, &(plan.id(), keys))
+                .map_err(|_| LedgerError::Unavailable)?;
+            file.sync_all().map_err(|_| LedgerError::Unavailable)
+        }
+        fn finish(&mut self, result: &ExecutionResult) -> Result<(), LedgerError> {
+            // Stop only the disposable worker, before it records completion.
+            if fixture_worker() {
+                assert_eq!(result.status, ExecutionStatus::Partial);
+                assert_eq!(
+                    result.error,
+                    Some(ExecutionError::Preconditions(PlanError::Unauthorized))
+                );
+                let pending = File::create_new(self.0.join("pending")).unwrap();
+                serde_json::to_writer(&pending, result).unwrap();
+                pending.sync_all().unwrap();
+                std::process::exit(19);
+            }
+            let file = File::create_new(self.0.join("completion"))
+                .map_err(|_| LedgerError::InvalidTransition)?;
+            serde_json::to_writer(&file, result).map_err(|_| LedgerError::Unavailable)?;
+            file.sync_all().map_err(|_| LedgerError::Unavailable)
+        }
+    }
+
+    struct Provider<'a>(&'a Path, InMemoryAdapter);
+    impl IntegrationAdapter for Provider<'_> {
+        fn capabilities(&self) -> Vec<Capability> {
+            self.1.capabilities()
+        }
+        fn preflight(&self, plan: &ActionPlan) -> Result<ExecutionPreflight, AdapterError> {
+            self.1.preflight(plan)
+        }
+        fn apply(&mut self, action: &Action) -> Result<ProviderReceipt, AdapterError> {
+            assert!(self.1.applied.is_empty(), "unexpected second provider call");
+            let receipt = self.1.apply(action)?;
+            let file = File::create_new(self.0.join("receipt")).unwrap();
+            serde_json::to_writer(&file, &(&action.idempotency_key, &receipt)).unwrap();
+            file.sync_all().unwrap();
+            self.1.authorization.execution_grants.clear();
+            Ok(receipt)
+        }
+    }
+
+    let (plan, adapter) = multi_action_setup();
+    if fixture_worker() {
+        let dir = std::env::current_dir().unwrap();
+        execute(
+            plan,
+            &mut Provider(&dir, adapter),
+            &mut Journal(dir.clone()),
+        );
+        panic!("worker returned before interrupted finish");
+    }
+    let dir = std::env::temp_dir()
+        .canonicalize()
+        .unwrap()
+        .join(format!("cerebri-restart-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let status = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "process_loss_preserves_claim_and_provider_receipt_after_revocation",
+        ])
+        .current_dir(&dir)
+        .env_clear()
+        .env("CEREBRI_FIXTURE_WORKER", &dir)
+        .env("HOME", &dir)
+        .env("TMPDIR", &dir)
+        .status()
+        .unwrap();
+    assert_eq!(status.code(), Some(19));
+    assert!(!dir.join("completion").exists());
+    let (plan_id, keys): (PlanId, Vec<IdempotencyKey>) =
+        serde_json::from_slice(&fs::read(dir.join("claim")).unwrap()).unwrap();
+    assert_eq!(&plan_id, plan.plan().id());
+    assert_eq!(
+        keys,
+        plan.plan()
+            .actions()
+            .iter()
+            .map(|a| a.idempotency_key.clone())
+            .collect::<Vec<_>>()
+    );
+
+    let mut reopened = Journal(dir.clone());
+    let mut fresh = Provider(&dir, adapter);
+    let replay = execute(plan, &mut fresh, &mut reopened);
+    assert_eq!(
+        replay.error,
+        Some(ExecutionError::Ledger(LedgerError::Replay))
+    );
+    assert!(fresh.1.applied.is_empty());
+    assert!(!dir.join("completion").exists());
+
+    // Only the independently committed first effect can be reconciled.
+    let (key, receipt): (IdempotencyKey, ProviderReceipt) =
+        serde_json::from_slice(&fs::read(dir.join("receipt")).unwrap()).unwrap();
+    assert_eq!(key, keys[0]);
+    let (original, _) = multi_action_setup();
+    let reconciled: ExecutionResult =
+        serde_json::from_slice(&fs::read(dir.join("pending")).unwrap()).unwrap();
+    assert_eq!(reconciled.plan_id, plan_id);
+    assert_eq!(reconciled.status, ExecutionStatus::Partial);
+    assert_eq!(reconciled.actions.len(), keys.len());
+    for (action, outcome) in original.plan().actions().iter().zip(&reconciled.actions) {
+        assert_eq!(action.id, outcome.action_id);
+        assert_eq!(action.idempotency_key, outcome.idempotency_key);
+        if outcome.idempotency_key == key {
+            assert_eq!(outcome.status, ActionStatus::Succeeded);
+            assert_eq!(outcome.provider.as_ref(), Some(&receipt));
+        } else {
+            assert_eq!(outcome.status, ActionStatus::Skipped);
+            assert!(outcome.provider.is_none());
+        }
+    }
+    reopened.finish(&reconciled).unwrap();
+    assert_eq!(
+        reopened.finish(&reconciled),
+        Err(LedgerError::InvalidTransition)
+    );
+    let saved: ExecutionResult =
+        serde_json::from_slice(&fs::read(dir.join("completion")).unwrap()).unwrap();
+    assert_eq!(saved, reconciled);
+    assert_eq!(saved.actions[0].provider.as_ref(), Some(&receipt));
+    assert_eq!(reopened.claim(original.plan()), Err(LedgerError::Replay));
+    for name in ["claim", "receipt", "pending", "completion"] {
+        fs::remove_file(dir.join(name)).unwrap();
+    }
+    fs::remove_dir(dir).unwrap();
 }

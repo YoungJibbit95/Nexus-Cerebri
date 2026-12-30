@@ -74,7 +74,7 @@ const siteSource=await readFile('apps/cerebri-site/src/lib/site.ts','utf8');
 for(const section of ['explore','cpir','planning','time','safety','architecture','lab','roadmap','developers']) {
  if(!siteSource.includes(section+':'))throw new Error('missing official site surface: '+section);
 }
-const siteConfig=await readFile('apps/cerebri-site/svelte.config.js','utf8');
+const siteConfig=await readFile('apps/cerebri-site/vite.config.ts','utf8');
 if(!siteConfig.includes('@sveltejs/adapter-static')||!siteConfig.includes('/Nexus-Cerebri'))throw new Error('official site static/base-path configuration missing');
 const siteCss=await readFile('apps/cerebri-site/src/app.css','utf8');
 if(/fonts\.googleapis\.com|@import\s+url\(/i.test(siteCss))throw new Error('official site must not depend on runtime font imports');

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SemanticKind } from '$lib/visual-grammar';
+  import type { SemanticKind } from '#lib/visual-grammar.ts';
 
   let { kind, label, detail = '', compact = false }: {
     kind: SemanticKind; label: string; detail?: string; compact?: boolean;

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { mathData, orderingDimensions, secondsLabel, timeLabel } from '$lib/math-inspection';
-  import { runtimeData } from '$lib/generated/runtime-data';
+  import { mathData, orderingDimensions, secondsLabel, timeLabel } from '#lib/math-inspection.ts';
+  import { runtimeData } from '#lib/generated/runtime-data.ts';
   import SourceLink from '../SourceLink.svelte';
-  import { candidateIdentity } from '$lib/planning-display';
-  import { base } from '$app/paths';
+  import { candidateIdentity } from '#lib/planning-display.ts';
+  import { resolve } from '$app/paths';
   import RangeField from '../technical/RangeField.svelte';
   import '../technical/technical.css';
 
@@ -52,8 +52,8 @@
     <SourceLink path="docs/architecture/decisions/ADR-0014-ranking-feature-contract.md" label="Observation and projection contract" />
     <nav class="technical-instrument technical-descent-bridge" aria-label="Continue technical descent">
       <RangeField label="The same scope, as an exact field" path="scope.time_range" start={runtimeData.request.scope.time_range.start} end={runtimeData.request.scope.time_range.end} precision={1} />
-      <a class="runtime-link" href={base + '/cpir/#scope-field'}><span>Scope geometry → CPIR input</span><span>Inspect evidence →</span></a>
-      <a class="runtime-link" href={base + '/cpir/#result-title'}><span>{candidateIdentity(candidates[0].start)} → planner result record</span><code>candidates[0] →</code></a>
+      <a class="runtime-link" href={resolve('cpir/#scope-field')}><span>Scope geometry → CPIR input</span><span>Inspect evidence →</span></a>
+      <a class="runtime-link" href={resolve('cpir/#result-title')}><span>{candidateIdentity(candidates[0].start)} → planner result record</span><code>candidates[0] →</code></a>
     </nav>
   </div>
 </details>

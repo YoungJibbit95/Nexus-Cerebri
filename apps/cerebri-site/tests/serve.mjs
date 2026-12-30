@@ -5,6 +5,7 @@ import { extname, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '../../../site');
 const base = process.env.CEREBRI_BASE_PATH ?? '';
 const port = Number(process.env.PORT ?? 4173);
+/** @type {Record<string, string>} */
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

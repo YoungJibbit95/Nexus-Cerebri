@@ -2,7 +2,7 @@
   import { onMount, type Snippet } from 'svelte';
   import CerebriBrain from './CerebriBrain.svelte';
   import { sceneIndex, sceneStops, clamp, ramp } from './brain-geometry';
-  import { planner, ranked, request, candidates, candidateIdentity, timeLabel } from '$lib/planning-display';
+  import { planner, ranked, request, candidates, candidateIdentity, timeLabel } from '#lib/planning-display.ts';
   let { children }: { children?: Snippet } = $props();
   let host: HTMLElement;
   let surface: HTMLElement;
