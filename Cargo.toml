@@ -11,11 +11,11 @@ publish = false
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 thiserror = "2"
 sha2 = "0.10"
-chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
-chrono-tz = { version = "0.10", features = ["serde"] }
+chrono = { package = "sad-chrono", version = "=0.5.2", default-features = false, features = ["std", "serde"] }
+chrono-tz = { package = "sad-chrono-tz", version = "=0.11.1", features = ["serde"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
 axum = "0.8"

@@ -248,6 +248,17 @@ mod tests {
         }
     }
     #[test]
+    fn vancouver_retains_pacific_time_after_the_last_spring_transition() {
+        let zoned = ZonedDateTime::from_local(
+            LocalDate::from_ymd_opt(2026, 12, 1).unwrap(),
+            LocalTime::from_hms_opt(9, 0, 0).unwrap(),
+            chrono_tz::America::Vancouver,
+        )
+        .unwrap();
+        assert_eq!(zoned.instant.to_rfc3339(), "2026-12-01T16:00:00+00:00");
+    }
+
+    #[test]
     fn berlin_dst_gap_and_fold_are_not_silently_guessed() {
         let time = LocalTime::from_hms_opt(2, 30, 0).unwrap();
         assert_eq!(

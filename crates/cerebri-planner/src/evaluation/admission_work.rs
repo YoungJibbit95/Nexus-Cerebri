@@ -1,5 +1,6 @@
-//! Shared bounded metadata-work observation (§28, ADR-0013). This is deliberately
-//! compact serde_json 1.0.151 serialization of the typed request, never JCS.
+//! Shared bounded metadata-work observation (§28, ADR-0013).
+//! The v0.1 metric names the reference compact request encoding (serde_json 1.0.151).
+//! ADR-0019 records the patched serializer and byte compatibility checks.
 use super::*;
 use crate::PlanningRequest;
 use serde::{Deserialize, Serialize};

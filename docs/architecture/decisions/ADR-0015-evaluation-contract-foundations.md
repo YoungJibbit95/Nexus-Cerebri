@@ -69,9 +69,11 @@ Phase-A contracts and existing architecture vector bytes are unchanged.
   root/child shape, local reused-parent identity and foundational time ordering without
   requiring a reused planner context to postdate the child start. Lineage cause/reason
   derivation, interaction reduction and parent-collection validation remain Phase C.
-- Pin workspace serde_json to `=1.0.151`, preserving Cargo.lock, as required by the
+- The original workspace pin was serde_json `=1.0.151`, as required by the
   qualified admission-work metric. Phase B extracts the existing admission calculation
   into a shared pure observation without changing thresholds or the serialization metric.
+  [Proposed ADR-0019](ADR-0019-ci-dependency-compatibility.md) records PR #59's
+  patched runtime pin and original-byte regression checks for this metric.
 
 ## Partial Phase-B checkpoint
 

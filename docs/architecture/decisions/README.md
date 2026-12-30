@@ -25,5 +25,6 @@ Historical release statements retain their original date and do not set current 
 | [ADR-0016](ADR-0016-application-suggestion-boundary.md) | Application-independent suggestion boundary | Proposed; bounded implementation; independent Architecture/Security qualification pending | Integration 0.1, nonexecuting single-event suggestion profile and provisional transports |
 | [ADR-0017](ADR-0017-ml-nlp-architecture-proposal.md) | Local NLP and ML architecture | **Proposed only — documentation discussion, no implementation authorization** | Optional local NLP intent draft, research/training and inference stack, validation and rollout gates |
 | [ADR-0018](ADR-0018-deterministic-interpretation-baseline.md) | Deterministic text interpretation baseline | **Proposed — bounded B1 implementation delivered for review; normative text not yet accepted** | `cerebri-semantics` interpretation drafts, source spans, UTF-16 projection, clarifications and DE/EN fixture; implements ADR-0017 Gate 1 only |
+| [ADR-0019](ADR-0019-ci-dependency-compatibility.md) | Temporal and serialization dependencies | **Proposed for maintainer review** | Package changes to ADR-0003 and ADR-0015, IANA data, Rust type identity and byte compatibility |
 
 [Decision template](ADR-TEMPLATE.md) · [Documentation authority](../../README.md)
