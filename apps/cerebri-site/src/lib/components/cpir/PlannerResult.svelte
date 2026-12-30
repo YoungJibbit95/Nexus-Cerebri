@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { base } from '$app/paths';
-  import { planner, ranked, candidateIdentity, keyFields } from '$lib/planning-display';
+  import { resolve } from '$app/paths';
+  import { planner, ranked, candidateIdentity, keyFields } from '#lib/planning-display.ts';
   import RangeField from '../technical/RangeField.svelte';
   let { precision = 0 }: { precision?: number } = $props();
   const candidate = ranked[0];
@@ -42,7 +42,7 @@
     </section>
   </div>
   <p class="lifecycle-note">ProposedPlan → separate lifecycle validation → ValidatedPlan. Execution still requires later authorization and preflight.</p>
-  <a class="runtime-link" href={base + '/architecture/#runtime-planner'}><span>Result structure → runtime ownership</span><code>cerebri-planner →</code></a>
+  <a class="runtime-link" href={resolve('architecture/#runtime-planner')}><span>Result structure → runtime ownership</span><code>cerebri-planner →</code></a>
   <details><summary>Rust-generated result · raw data</summary><textarea readonly rows="12" aria-label="Planner result JSON" value={JSON.stringify(planner, null, 2)}></textarea></details>
 </section>
 

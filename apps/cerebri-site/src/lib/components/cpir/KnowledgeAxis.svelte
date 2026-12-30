@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { request } from '$lib/planning-display';
+  import { request } from '#lib/planning-display.ts';
   let { precise = false }: { precise?: boolean } = $props();
 </script>
 

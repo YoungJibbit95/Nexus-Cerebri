@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { timeLabel } from '$lib/planning-display';
+  import { timeLabel } from '#lib/planning-display.ts';
   let { label, path, start, end, precision = 0, kind = 'scope' }: {
     label: string; path: string; start: string; end: string; precision?: number; kind?: 'scope' | 'fact' | 'candidate';
   } = $props();

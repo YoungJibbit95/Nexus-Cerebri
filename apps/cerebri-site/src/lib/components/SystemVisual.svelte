@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { runtimeData } from '$lib/generated/runtime-data';
+  import { runtimeData } from '#lib/generated/runtime-data.ts';
 
   let { visual }: { visual: string } = $props();
   const request = runtimeData.request as any;

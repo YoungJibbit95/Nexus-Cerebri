@@ -2,6 +2,7 @@
 
 Create dated/monthly development logs for meaningful implementation, experiment, or architecture-decision work.
 
+- [2026-12-30 — PR #59 review and CI](2026-12-30-pr-59-ci.md)
 - [2026-10-19 — Deterministic interpretation baseline (Milestone B1)](2026-10-19-deterministic-interpretation-baseline.md)
 - [2026-10-19 — Neural Intelligence development plan (proposal)](2026-10-19-neural-intelligence-plan.md)
 - [2026-09-30 — Application integration foundation](2026-09-30-application-integration.md)

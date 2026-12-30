@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { runtimeData } from '$lib/generated/runtime-data';
+  import { runtimeData } from '#lib/generated/runtime-data.ts';
   import VisualizationFrame from './VisualizationFrame.svelte';
   import PlanningInstrument from './PlanningInstrument.svelte';
 

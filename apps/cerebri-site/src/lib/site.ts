@@ -125,13 +125,13 @@ export type SectionKey = keyof typeof sections;
 export const sectionKeys = Object.keys(sections) as SectionKey[];
 
 export const primaryNav: Array<{ href: string; label: string }> = [
-  { href: '/explore/', label: 'Explore' },
-  { href: '/cpir/', label: 'CPIR' },
-  { href: '/planning/', label: 'Planning' },
-  { href: '/time/', label: 'Time' },
-  { href: '/safety/', label: 'Safety' },
-  { href: '/architecture/', label: 'Architecture' },
-  { href: '/roadmap/', label: 'Roadmap' },
-  { href: '/developers/', label: 'Developers' },
-  { href: '/docs/', label: 'Docs' }
+  { href: 'explore/', label: 'Explore' },
+  { href: 'cpir/', label: 'CPIR' },
+  { href: 'planning/', label: 'Planning' },
+  { href: 'time/', label: 'Time' },
+  { href: 'safety/', label: 'Safety' },
+  { href: 'architecture/', label: 'Architecture' },
+  { href: 'roadmap/', label: 'Roadmap' },
+  { href: 'developers/', label: 'Developers' },
+  { href: 'docs/', label: 'Docs' }
 ];

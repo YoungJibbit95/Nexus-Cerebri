@@ -1,4 +1,4 @@
-import { runtimeData } from '$lib/generated/runtime-data';
+import { runtimeData } from '#lib/generated/runtime-data.ts';
 
 export const mathData = runtimeData.mathInspection;
 

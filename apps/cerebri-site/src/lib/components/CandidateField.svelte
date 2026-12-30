@@ -1,6 +1,6 @@
 <script lang="ts">
   import './core-assembly.css';
-  import { candidates, busy, durationPosition, scopeStart, scopeEnd, timeLabel } from '$lib/planning-display';
+  import { candidates, busy, durationPosition, scopeStart, scopeEnd, timeLabel } from '#lib/planning-display.ts';
   let { phase = 6, context = 'workbench', inspected }: { phase?: number; context?: 'hero' | 'workbench'; inspected?: string } = $props();
   const depths = [-70, 35, -35, 90, 15, -90, 55, -15, 80, -45, 20];
   const heights = [28, 67, 38, 77, 22, 58, 42, 74, 32, 63, 47];

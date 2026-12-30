@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { base } from '$app/paths';
-  import { ranked, candidateIdentity } from '$lib/planning-display';
-  import { runtimeLayers } from '$lib/architecture-ownership';
+  import { resolve } from '$app/paths';
+  import { ranked, candidateIdentity } from '#lib/planning-display.ts';
+  import { runtimeLayers } from '#lib/architecture-ownership.ts';
   import RangeField from './technical/RangeField.svelte';
   import './technical/technical.css';
   const placement = ranked[0].proposed.placements[0];
@@ -29,12 +29,12 @@
     <div class="descent-notation"><code>[start, end)</code><p>Start included. End excluded. The representation is more explicit; the plan has gained no execution authority.</p></div>
   </div>
   <div class="software-descent">
-    <div><span class="kicker">FROM REPRESENTATION TO SOFTWARE</span><h3>Responsibility moves inward.</h3><p>CPIR describes the planning request. The planner returns typed candidate records. The website displays those records; Rust owns their meaning.</p><a href={base + '/cpir/'}>Inspect the structured request <span aria-hidden="true">→</span></a></div>
+    <div><span class="kicker">FROM REPRESENTATION TO SOFTWARE</span><h3>Responsibility moves inward.</h3><p>CPIR describes the planning request. The planner returns typed candidate records. The website displays those records; Rust owns their meaning.</p><a href={resolve('cpir/')}>Inspect the structured request <span aria-hidden="true">→</span></a></div>
     <ol aria-label="Selected Rust ownership layers">
       {#each layers as layer}<li><small>{layer.role}</small><strong>{layer.owners.map(owner => owner.name).join(' + ')}</strong><p>{layer.seam}</p></li>{/each}
     </ol>
   </div>
-  <footer><p>These are selected ownership layers, not the complete dependency graph. The assembled opening instrument was a conceptual view of this example.</p><a href={base + '/architecture/#runtime-planner'}>Continue into the architecture <span aria-hidden="true">→</span></a></footer>
+  <footer><p>These are selected ownership layers, not the complete dependency graph. The assembled opening instrument was a conceptual view of this example.</p><a href={resolve('architecture/#runtime-planner')}>Continue into the architecture <span aria-hidden="true">→</span></a></footer>
 </section>
 
 <style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { mathData, position, timeLabel } from '$lib/math-inspection';
+  import { mathData, position, timeLabel } from '#lib/math-inspection.ts';
   import SourceLink from '../SourceLink.svelte';
 
   let example = $state(0);

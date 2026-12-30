@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { request, timeLabel } from '$lib/planning-display';
+  import { request, timeLabel } from '#lib/planning-display.ts';
   let { kind }: { kind: string } = $props();
 </script>
 

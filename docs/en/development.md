@@ -58,7 +58,8 @@ changes. See [the steps before execution](safety.md).
 
 ## Development and verification
 
-Use pinned Rust 1.97.0; use Node 22.12+ for tooling. From the repository root:
+Use Rust 1.97.0 and Node 22.17+ for the full check including the official site.
+Run these commands from the repository root.
 
 - `cargo fmt --check`
 - `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`

@@ -1,4 +1,4 @@
-import { docsData } from '$lib/generated/docs-data';
+import { docsData } from '#lib/generated/docs-data.ts';
 
 export const prerender = true;
 

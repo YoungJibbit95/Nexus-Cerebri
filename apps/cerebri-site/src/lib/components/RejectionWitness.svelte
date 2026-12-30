@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { planner, request, candidateIdentity, timeLabel, timePosition, durationPosition } from '$lib/planning-display';
+  import { planner, request, candidateIdentity, timeLabel, timePosition, durationPosition } from '#lib/planning-display.ts';
   let { inspected = $bindable(planner.conflicts.rejections.at(-1)!.start) }: { inspected?: string } = $props();
   const rejection = $derived(planner.conflicts.rejections.find(entry => entry.start === inspected)!);
   const reason = $derived(rejection.reasons[0].HardConstraint);

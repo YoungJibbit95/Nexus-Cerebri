@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { base } from '$app/paths';
+  import { resolve } from '$app/paths';
   import { onMount } from 'svelte';
-  import { runtimeLayers } from '$lib/architecture-ownership';
+  import { runtimeLayers } from '#lib/architecture-ownership.ts';
   import SourceLink from '../SourceLink.svelte';
   import DepthLens from '../technical/DepthLens.svelte';
   import '../technical/technical.css';
@@ -58,7 +58,7 @@
         <div class="focus-bracket"><small>INSPECTION AXIS</small><span>Concept → ownership → dependency</span></div>
       {/if}
       <p class="drawing-note">Exploded drawing of ownership. No live request or execution is being animated.</p>
-      <a href={base + '/cpir/#scope-field'}>Inspect the same scope in CPIR →</a>
+      <a href={resolve('cpir/#scope-field')}>Inspect the same scope in CPIR →</a>
     </aside>
   </div>
   <section class="build-ingress" aria-labelledby="build-ingress-title">
@@ -79,7 +79,7 @@
       <div class="metadata-boundary"><small>CURRENT WORKSPACE / SEPARATE CONTRACT</small><p><code>cerebri-ml</code> contains metadata and inference ports. It is not an active planning dependency.</p></div>
     </aside>
   </div>
-  <a class="runtime-link" href={base + '/cpir/#result-title'}><span>Return to the same candidate record</span><code>candidates[0].proposed →</code></a>
+  <a class="runtime-link" href={resolve('cpir/#result-title')}><span>Return to the same candidate record</span><code>candidates[0].proposed →</code></a>
 </div>
 
 <style>

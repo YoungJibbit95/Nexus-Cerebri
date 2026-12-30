@@ -60,7 +60,8 @@ Kalenderänderungen. Siehe dazu die [Schritte vor der Ausführung](safety.md).
 
 ## Entwicklung und Prüfung
 
-Rust 1.97.0 ist festgelegt; für Werkzeuge wird Node 22.12+ benötigt. Im Repository-Wurzelverzeichnis:
+Für die vollständige Prüfung einschließlich der Website brauchst du Rust 1.97.0 und Node 22.17+.
+Führe die Befehle im Stammverzeichnis des Repositorys aus.
 
 - `cargo fmt --check`
 - `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`

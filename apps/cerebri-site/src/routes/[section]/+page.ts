@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { sectionKeys, sections, type SectionKey } from '$lib/site';
+import { sectionKeys, sections, type SectionKey } from '#lib/site.ts';
 
 export const prerender = true;
 

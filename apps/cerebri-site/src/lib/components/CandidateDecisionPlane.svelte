@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ranked, candidateIdentity, timeLabel, keyFields, decisiveIndex } from '$lib/planning-display';
+  import { ranked, candidateIdentity, timeLabel, keyFields, decisiveIndex } from '#lib/planning-display.ts';
   let { flowStage, reducedMotion }: { flowStage: number; reducedMotion: boolean } = $props();
   let manual = $state<number | null>(null);
   let inspected = $state(decisiveIndex);

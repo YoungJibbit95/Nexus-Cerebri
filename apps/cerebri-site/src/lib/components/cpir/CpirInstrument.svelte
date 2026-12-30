@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { base } from '$app/paths';
-  import { runtimeData } from '$lib/generated/runtime-data';
-  import { request } from '$lib/planning-display';
+  import { resolve } from '$app/paths';
+  import { runtimeData } from '#lib/generated/runtime-data.ts';
+  import { request } from '#lib/planning-display.ts';
   import SourceLink from '../SourceLink.svelte';
   import DepthLens from '../technical/DepthLens.svelte';
   import RangeField from '../technical/RangeField.svelte';
@@ -78,7 +78,7 @@
     <span>CPIR INPUT</span><i aria-hidden="true"></i><div><strong>PLANNER BOUNDARY</strong><code>cerebri-core::plan → cerebri-planner</code><small>Compile · validate input · bounded search</small></div><i aria-hidden="true"></i><span>PLANNER RESULT</span>
   </div>
   <PlannerResult {precision} />
-  <a class="runtime-link" href={base + '/architecture/#runtime-planner'}><span>CPIR types + snapshot compilation → owning layer</span><code>cerebri-planner →</code></a>
+  <a class="runtime-link" href={resolve('architecture/#runtime-planner')}><span>CPIR types + snapshot compilation → owning layer</span><code>cerebri-planner →</code></a>
 </div>
 
 <style>

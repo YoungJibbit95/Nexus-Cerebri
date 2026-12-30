@@ -4,7 +4,7 @@
   import PreferredDistanceView from './PreferredDistanceView.svelte';
   import MeasurementInspection from './MeasurementInspection.svelte';
   import TechnicalInspection from './TechnicalInspection.svelte';
-  import '$lib/math-inspection.css';
+  import '#lib/math-inspection.css';
 
   let reduced = $state(true);
   onMount(() => {
