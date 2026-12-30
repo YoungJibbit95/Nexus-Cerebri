@@ -76,6 +76,68 @@ fn resolves_weekday_phrases_in_both_locales() {
 }
 
 #[test]
+fn nested_relative_date_is_one_phrase_but_separate_dates_still_conflict() {
+    let text = "Schedule day after tomorrow at 9 am.";
+    let result = draft(outcome(text, Locale::En, BERLIN, REFERENCE));
+    assert_eq!(start(&result).to_rfc3339(), "2026-03-27T08:00:00+00:00");
+    assert_eq!(
+        result.slots[&SlotKey::Start].span.slice(text),
+        Ok("day after tomorrow at 9 am")
+    );
+    assert!(matches!(
+        outcome(
+            "Schedule tomorrow and day after tomorrow at 9 am.",
+            Locale::En,
+            BERLIN,
+            REFERENCE
+        ),
+        InterpretOutcome::Unsupported {
+            reason: UnsupportedReason::MultipleEvents
+        }
+    ));
+}
+
+#[test]
+fn dotted_meridiem_never_falls_back_to_a_bare_hour() {
+    for text in [
+        "Schedule tomorrow at 3 p.m.",
+        "Schedule tomorrow at 3:15 P.M.",
+        "Schedule tomorrow at 12a.m.",
+    ] {
+        assert!(matches!(
+            outcome(text, Locale::En, BERLIN, REFERENCE),
+            InterpretOutcome::ClarificationNeeded { missing, .. }
+                if missing == [SlotKey::Start]
+        ));
+    }
+    let valid = draft(outcome(
+        "Schedule tomorrow at 3 pm.",
+        Locale::En,
+        BERLIN,
+        REFERENCE,
+    ));
+    assert_eq!(start(&valid).to_rfc3339(), "2026-03-26T14:00:00+00:00");
+}
+
+#[test]
+fn fractional_duration_never_yields_an_integer_suffix() {
+    for (text, locale) in [
+        ("Schedule tomorrow at 9 am for 1.5 hours.", Locale::En),
+        ("Schedule tomorrow at 9 am for .5 hours.", Locale::En),
+        ("Plane morgen um 9 Uhr für 1,25 Stunden.", Locale::De),
+    ] {
+        let result = draft(outcome(text, locale, BERLIN, REFERENCE));
+        assert!(!result.slots.contains_key(&SlotKey::Duration));
+    }
+    let text = "Plane morgen um 9 Uhr,30 Minuten.";
+    let result = draft(outcome(text, Locale::De, BERLIN, REFERENCE));
+    assert_eq!(
+        result.slots[&SlotKey::Duration].span.slice(text),
+        Ok("30 Minuten")
+    );
+}
+
+#[test]
 fn dst_gap_is_a_clarification_not_a_guess() {
     // 2026-03-29 02:30 does not exist in Europe/Berlin.
     let outcome = outcome(

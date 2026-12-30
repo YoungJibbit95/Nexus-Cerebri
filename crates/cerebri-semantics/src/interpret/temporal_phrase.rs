@@ -173,7 +173,12 @@ pub(crate) fn find_dates(
         }
     }
 
-    candidates.sort_by_key(|candidate| (candidate.span.start, candidate.span.end));
+    // Keep "day after tomorrow" as one date without swallowing a separate "tomorrow".
+    candidates
+        .sort_by_key(|candidate| (candidate.span.start, std::cmp::Reverse(candidate.span.end)));
+    candidates.dedup_by(|later, earlier| {
+        later.span != earlier.span && later.span.end <= earlier.span.end
+    });
     Ok(candidates)
 }
 
@@ -194,7 +199,11 @@ pub(crate) fn find_times(folded: &FoldedText<'_>, lexicon: &Lexicon) -> Vec<Time
         match parse_time(folded, index, lexicon) {
             Some(candidate) => {
                 index = folded.char_index(candidate.span.end);
-                candidates.push(candidate);
+                // Dotted meridiems are unsupported. Never drop one and assume a 24-hour time.
+                let tail = skip_spaces(chars, index);
+                if !matches!(&chars[tail..], ['a' | 'p', '.', 'm', ..]) {
+                    candidates.push(candidate);
+                }
             }
             None => index += 1,
         }
@@ -312,7 +321,11 @@ pub(crate) fn find_durations(folded: &FoldedText<'_>, lexicon: &Lexicon) -> Vec<
             index += 1;
             continue;
         }
-        if index > 0 && chars[index - 1].is_alphanumeric() {
+        // A decimal suffix is not a duration. Keep punctuation after words ("Uhr,30").
+        let fraction = index > 0
+            && matches!(chars[index - 1], '.' | ',')
+            && (index < 2 || !chars[index - 2].is_alphabetic());
+        if fraction || (index > 0 && chars[index - 1].is_alphanumeric()) {
             index += 1;
             continue;
         }
